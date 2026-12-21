@@ -1,0 +1,115 @@
+// =====================================================================
+//  CONTEÚDO DA PÁGINA DO SNAKES NEON 3D
+//  Este é o ÚNICO arquivo que você precisa editar.
+//
+//  Como funciona:
+//   - Linhas que começam com // são recados para você. Não aparecem no site.
+//   - "# NOME" abre uma parte da página. Não mude esses nomes.
+//   - "## Título" abre um item novo (uma notícia, um bug, uma etapa).
+//   - "chave: valor" preenche um campo. Mude só o que vem depois dos dois-pontos.
+//   - Campo de link vazio = o botão some ou vira "em breve". Nada quebra.
+//   - Endereços https:// escritos no meio do texto viram links sozinhos.
+// =====================================================================
+
+
+# TOPO
+
+frase: A cobra clássica, agora na superfície de um cubo.
+aviso: Alpha 2.9 aberta para jogar no navegador
+jogar: ../snakes-neon-3d-v2.9.html
+apk: ../snakes-neon-3d-v2.9.2.apk
+
+
+# LANÇAMENTO
+
+// Quando a data estiver decidida, troque aqui. Exemplo: data: 15 de março de 2030
+data: Data a anunciar
+// Quando o jogo estiver na loja, cole o link da Play Store aqui e o botão aparece.
+loja:
+
+O Snakes Neon 3D vai sair para Android, na Play Store. A data só será anunciada quando o teste com jogadores estiver encaminhado.
+
+// Etapas do caminho. situação pode ser: feito, agora ou depois
+
+## Alpha no navegador
+situação: feito
+Aberta para todo mundo, sem cadastro.
+
+## Convocação de testadores
+situação: agora
+Procuramos de 15 a 20 pessoas com Android e conta Google.
+
+## Teste fechado
+situação: depois
+14 dias seguidos jogando pela Play Store, antes do lançamento.
+
+## Lançamento
+situação: depois
+Snakes Neon 3D na Play Store, para Android.
+
+
+# GRUPO
+
+// Cole o convite depois de "link:". Vale Discord, WhatsApp ou os dois.
+// Sem link, aparece "Link em breve" no lugar do botão.
+
+## Discord do Alphaiate
+link:
+botão: Entrar no Discord
+Para acompanhar as novidades, mostrar seu recorde e conversar sobre o jogo.
+
+## Quero ser testador
+link:
+botão: Fazer inscrição
+Para quem tem 16 anos ou mais, Android com conta Google e topa ficar inscrito por 14 dias seguidos.
+
+
+# NOTÍCIAS
+
+// A mais nova fica em cima. Para publicar, copie um bloco inteiro e troque o texto.
+
+## A página de lançamento está no ar
+data: 21/12/2026
+Tudo sobre o Snakes Neon 3D agora fica em um lugar só: a situação do lançamento, o grupo, as notícias e a lista de bugs.
+
+## Alpha 2.9 aprovada no celular
+data: 03/11/2026
+A versão 2.9 passou no teste em um celular Android de verdade. No app, dá para controlar a cobra de três jeitos: tocando, deslizando ou inclinando o aparelho.
+
+## Três controles e novas skins
+data: 01/11/2026
+A versão 2.7 trouxe 12 skins em teste e uma calibração nova para o controle por inclinação: você inclina o celular e um líquido brilhante vira a sua cobrinha.
+
+
+# BUGS
+
+// situação pode ser: aberto, análise ou corrigido
+// Para anotar um bug novo, copie um bloco inteiro e troque o texto.
+// Não escreva nome, e-mail ou telefone de quem relatou.
+
+email: alphaiatestudio@gmail.com
+
+## Recorte da câmera pode cobrir botões com o celular deitado
+situação: análise
+versão: 2.9.2
+Estamos conferindo se o placar e o botão de pausa ficam sempre visíveis em aparelhos com câmera na tela.
+
+## Botões do topo ficavam embaixo da barra de notificações
+situação: corrigido
+versão: 2.5
+No app, o menu aparecia sob a barra do Android. Os botões agora ficam abaixo dela.
+
+## Pedra parava em cima da fruta na Fúria das Pedras
+situação: corrigido
+versão: versões de outubro
+No modo Sobrevivência, a pedra podia cobrir a fruta e deixar a cobra sem ter como comer.
+
+## Cobra nascia com a cauda para fora do cubo
+situação: corrigido
+versão: versões de outubro
+Acontecia com o tamanho inicial grande em tabuleiros pequenos.
+
+## Duas frutas no mesmo lugar
+situação: corrigido
+versão: versões de outubro
+As frutas extras do Festival e do Sandbox podiam nascer em cima de outra fruta.

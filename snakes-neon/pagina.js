@@ -1,0 +1,203 @@
+/* Lê conteudo.txt e monta a página. Para mudar textos, links, notícias e bugs, edite só o conteudo.txt. */
+(function () {
+  "use strict";
+
+  var CAMPOS = ["frase", "aviso", "jogar", "apk", "data", "loja", "situacao", "link", "botao", "versao", "email"];
+  var SITUACAO_BUG = { aberto: "Aberto", analise: "Em análise", corrigido: "Corrigido" };
+  var SITUACAO_ETAPA = { feito: "Feito", agora: "Agora", depois: "Depois" };
+
+  function $(id) { return document.getElementById(id); }
+  function semAcento(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+
+  function novoBloco(titulo) { return { titulo: titulo, campos: {}, texto: [] }; }
+
+  function ler(bruto) {
+    var partes = {}, parte = null, bloco = null, novoParagrafo = true;
+    bruto.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(function (linha) {
+      var l = linha.trim(), m;
+      if (l.indexOf("//") === 0) return;
+      if (!l) { novoParagrafo = true; return; }
+      if ((m = /^##\s*(.+)$/.exec(l))) {
+        if (!parte) return;
+        bloco = novoBloco(m[1]); parte.itens.push(bloco); novoParagrafo = true; return;
+      }
+      if ((m = /^#\s*(.+)$/.exec(l))) {
+        parte = novoBloco(m[1]); parte.itens = []; partes[semAcento(m[1])] = parte; bloco = parte; novoParagrafo = true; return;
+      }
+      if (!bloco) return;
+      // Só conta como campo se a palavra antes dos dois-pontos for conhecida; assim um texto pode ter ":" à vontade.
+      if ((m = /^([^\s:]+)\s*:\s*(.*)$/.exec(l)) && CAMPOS.indexOf(semAcento(m[1])) >= 0) {
+        bloco.campos[semAcento(m[1])] = m[2].trim(); return;
+      }
+      if (novoParagrafo || !bloco.texto.length) bloco.texto.push(l);
+      else bloco.texto[bloco.texto.length - 1] += " " + l;
+      novoParagrafo = false;
+    });
+    return partes;
+  }
+
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  // Aceita só https ou um arquivo deste site.
+  function linkSeguro(u) {
+    if (!u) return "";
+    try {
+      var x = new URL(u, location.href);
+      return x.protocol === "https:" || x.origin === location.origin ? x.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function botao(texto, url, cheio) {
+    var a = el("a", "btn" + (cheio ? " cheio" : ""), texto);
+    a.href = url;
+    if (new URL(url).origin !== location.origin) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  }
+
+  function paragrafos(alvo, textos) {
+    textos.forEach(function (t) {
+      var p = el("p");
+      t.split(/(https:\/\/[^\s<>"]*[^\s<>".,;:!?)])/).forEach(function (pedaco, i) {
+        if (i % 2) { var a = el("a", "", pedaco); a.href = pedaco; a.rel = "noopener"; p.appendChild(a); }
+        else if (pedaco) p.appendChild(document.createTextNode(pedaco));
+      });
+      alvo.appendChild(p);
+    });
+  }
+
+  function dataPorExtenso(s) {
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || "");
+    if (!m || +m[2] < 1 || +m[2] > 12) return { texto: s || "", iso: "" };
+    var meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+    return { texto: +m[1] + " de " + meses[m[2] - 1] + " de " + m[3], iso: m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") };
+  }
+
+  function topo(p) {
+    if (p.campos.frase) $("frase").textContent = p.campos.frase;
+    var jogar = linkSeguro(p.campos.jogar), apk = linkSeguro(p.campos.apk);
+    if (jogar) $("jogar").href = jogar;
+    $("aviso").textContent = p.campos.aviso || "";
+    if (apk) {
+      if (p.campos.aviso) $("aviso").appendChild(document.createTextNode(". "));
+      var a = el("a", "", "Baixar o APK de teste para Android");
+      a.href = apk; a.setAttribute("download", "");
+      $("aviso").appendChild(a);
+    }
+  }
+
+  function lancamento(p) {
+    $("data").textContent = p.campos.data || "Data a anunciar";
+    paragrafos($("lancTexto"), p.texto);
+    p.itens.forEach(function (it) {
+      var s = semAcento(it.campos.situacao || "");
+      if (!SITUACAO_ETAPA[s]) s = "depois";
+      var li = el("li", s), trilho = el("div", "trilho");
+      trilho.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 6; i++) trilho.appendChild(el("i"));
+      li.appendChild(trilho);
+      li.appendChild(el("span", "sit", SITUACAO_ETAPA[s]));
+      li.appendChild(el("h3", "", it.titulo));
+      paragrafos(li, it.texto);
+      $("etapas").appendChild(li);
+    });
+    var loja = linkSeguro(p.campos.loja);
+    if (loja) $("lojaBox").appendChild(botao("Ver na Play Store", loja, true));
+  }
+
+  function grupo(p) {
+    p.itens.forEach(function (it) {
+      var c = el("article"), url = linkSeguro(it.campos.link);
+      c.appendChild(el("h3", "", it.titulo));
+      paragrafos(c, it.texto);
+      c.appendChild(url ? botao(it.campos.botao || "Abrir", url, true) : el("p", "breve", "Link em breve"));
+      $("grupos").appendChild(c);
+    });
+  }
+
+  function noticias(p) {
+    p.itens.forEach(function (it) {
+      var a = el("article"), d = dataPorExtenso(it.campos.data), t = el("time", "", d.texto), corpo = el("div");
+      if (d.iso) t.dateTime = d.iso;
+      corpo.appendChild(el("h3", "", it.titulo));
+      paragrafos(corpo, it.texto);
+      a.appendChild(t); a.appendChild(corpo);
+      $("listaNoticias").appendChild(a);
+    });
+    if (!p.itens.length) $("listaNoticias").appendChild(el("p", "vazio", "Nenhuma notícia por enquanto."));
+  }
+
+  function bugs(p) {
+    var lista = p.itens.map(function (it) {
+      var s = semAcento(it.campos.situacao || "");
+      return { it: it, s: SITUACAO_BUG[s] ? s : "aberto" };
+    });
+    function mostrar(filtro) {
+      $("listaBugs").textContent = "";
+      lista.filter(function (b) { return !filtro || b.s === filtro; }).forEach(function (b) {
+        var li = el("li"), corpo = el("div");
+        li.appendChild(el("span", "selo s-" + b.s, SITUACAO_BUG[b.s]));
+        corpo.appendChild(el("h3", "", b.it.titulo));
+        paragrafos(corpo, b.it.texto);
+        if (b.it.campos.versao) corpo.appendChild(el("p", "versao", "Visto em: " + b.it.campos.versao));
+        li.appendChild(corpo);
+        $("listaBugs").appendChild(li);
+      });
+      if (!$("listaBugs").children.length) $("listaBugs").appendChild(el("li", "vazio", "Nenhum bug nesta situação."));
+      Array.prototype.forEach.call($("filtros").children, function (b) { b.setAttribute("aria-pressed", String(b.value === filtro)); });
+    }
+    [""].concat(Object.keys(SITUACAO_BUG)).forEach(function (s) {
+      var n = lista.filter(function (b) { return !s || b.s === s; }).length;
+      var b = el("button", "", (s ? SITUACAO_BUG[s] : "Todos") + " (" + n + ")");
+      b.type = "button"; b.value = s;
+      b.addEventListener("click", function () { mostrar(s); });
+      $("filtros").appendChild(b);
+    });
+    mostrar("");
+  }
+
+  function relato(email) {
+    function texto() {
+      return "Aparelho: " + ($("r-aparelho").value.trim() || "não informado") +
+        "\n\nO que eu estava fazendo: " + ($("r-fez").value.trim() || "não informado") +
+        "\n\nO que aconteceu: " + $("r-houve").value.trim();
+    }
+    $("relato").addEventListener("submit", function (e) {
+      e.preventDefault();
+      location.href = "mailto:" + email + "?subject=" + encodeURIComponent("Bug no Snakes Neon 3D") + "&body=" + encodeURIComponent(texto().replace(/\n/g, "\r\n"));
+      $("retorno").textContent = "Se o seu e-mail não abriu, copie o relato e envie para " + email + ".";
+    });
+    $("copiar").addEventListener("click", function () {
+      if (!$("relato").reportValidity()) return;
+      Promise.resolve().then(function () { return navigator.clipboard.writeText(texto()); }).then(
+        function () { $("retorno").textContent = "Relato copiado. Cole no grupo ou envie para " + email + "."; },
+        function () { $("retorno").textContent = "Não deu para copiar. Use o botão \"Abrir no e-mail\"."; });
+    });
+    var a = el("a", "", email); a.href = "mailto:" + email;
+    $("contato").appendChild(a);
+  }
+
+  var vazio = { campos: {}, texto: [], itens: [] };
+  fetch("conteudo.txt", { cache: "no-cache" }).then(function (r) {
+    if (!r.ok) throw new Error("conteudo.txt: " + r.status);
+    return r.text();
+  }).then(function (t) {
+    var c = ler(t);
+    topo(c.topo || vazio);
+    lancamento(c.lancamento || vazio);
+    grupo(c.grupo || vazio);
+    noticias(c.noticias || vazio);
+    bugs(c.bugs || vazio);
+    relato((c.bugs || vazio).campos.email || "alphaiatestudio@gmail.com");
+    // As partes só ganham altura agora; refaz o salto de links como /snakes-neon/#bugs.
+    if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
+  }).catch(function (e) {
+    console.error(e);
+    $("falha").hidden = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".parte"), function (s) { s.hidden = true; });
+  });
+})();
