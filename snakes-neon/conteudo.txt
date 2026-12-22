@@ -56,18 +56,18 @@ Snakes Neon 3D na Play Store, para Android.
 
 # GRUPO
 
-// Cole o convite depois de "link:". Vale Discord, WhatsApp ou os dois.
+// Cole o convite depois de "link:". O ícone (WhatsApp ou Grupos do Google) aparece sozinho.
 // Sem link, aparece "Link em breve" no lugar do botão.
 
-## Discord do Alphaiate
-link:
-botão: Entrar no Discord
-Para acompanhar as novidades, mostrar seu recorde e conversar sobre o jogo.
+## Grupo no WhatsApp
+link: https://chat.whatsapp.com/GSuAZOauNdPLRy9RxBacwG
+botão: Entrar no WhatsApp
+Para acompanhar as novidades, mostrar seu recorde e conversar sobre o jogo. Quem está no grupo vê o número dos outros participantes.
 
 ## Quero ser testador
-link:
-botão: Fazer inscrição
-Para quem tem 16 anos ou mais, Android com conta Google e topa ficar inscrito por 14 dias seguidos.
+link: https://groups.google.com/g/alphaiate-t1
+botão: Entrar no grupo do Google
+Para quem tem 16 anos ou mais e um Android com conta Google. Entre no grupo com essa conta: o link para aceitar o teste e instalar pela Play Store chega por lá. Se você instalou o jogo pelo site, desinstale antes. Depois, fique no teste por 14 dias seguidos.
 
 
 # NOTÍCIAS

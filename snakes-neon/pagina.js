@@ -114,12 +114,21 @@
     if (loja) $("lojaBox").appendChild(botao("Ver na Play Store", loja, true));
   }
 
+  var ICONES = { "chat.whatsapp.com": "whatsapp.svg", "groups.google.com": "google-grupos.svg" };
+
   function grupo(p) {
     p.itens.forEach(function (it) {
       var c = el("article"), url = linkSeguro(it.campos.link);
       c.appendChild(el("h3", "", it.titulo));
+      var icone = url && ICONES[new URL(url).hostname];
+      if (icone) {
+        var img = el("img", "icone");
+        img.src = "img/" + icone; img.alt = ""; img.width = img.height = 48;
+        c.insertBefore(img, c.firstChild);
+      }
       paragrafos(c, it.texto);
-      c.appendChild(url ? botao(it.campos.botao || "Abrir", url, true) : el("p", "breve", "Link em breve"));
+      var b = url ? botao(it.campos.botao || "Abrir", url, true) : el("p", "breve", "Link em breve");
+      c.appendChild(b);
       $("grupos").appendChild(c);
     });
   }
