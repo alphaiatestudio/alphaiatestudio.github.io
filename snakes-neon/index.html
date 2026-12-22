@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snakes Neon 3D · Lançamento, notícias e bugs</title>
+<title>Alphaiate Studio apresenta Snakes Neon 3D</title>
 <meta name="description" content="A cobra clássica, agora na superfície de um cubo. Acompanhe o lançamento, entre no grupo, leia as notícias e veja os bugs reportados.">
-<meta property="og:title" content="Snakes Neon 3D">
+<meta property="og:site_name" content="Alphaiate Studio">
+<meta property="og:title" content="Alphaiate Studio apresenta Snakes Neon 3D">
 <meta property="og:description" content="A cobra clássica, agora na superfície de um cubo. Jogue a alpha e acompanhe o lançamento.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alphaiatestudio.github.io/snakes-neon/">
-<meta property="og:image" content="https://alphaiatestudio.github.io/snakes-neon/img/compartilhar.jpg">
+<meta property="og:image" content="https://alphaiatestudio.github.io/snakes-neon/img/compartilhar.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#030607">
-<link rel="icon" href="img/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="pagina.css">
+<link rel="icon" href="img/icone.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="pagina.css?v=3">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
-  <a class="marca" href="../" aria-label="Alphaiate Studio, página inicial"><img src="img/logo-alphaiate.svg" alt="" width="169" height="28"></a>
+  <a class="marca" href="../" aria-label="Alphaiate Studio, página inicial"><img src="img/logo-alphaiate.svg" alt="" width="241" height="40"></a>
   <nav aria-label="Partes da página">
     <a href="#lancamento">Lançamento</a>
     <a href="#grupo">Grupo</a>
@@ -30,9 +31,21 @@
 </header>
 
 <main id="conteudo">
-  <section class="capa" id="inicio">
-    <img class="capa-arte" src="../v2/img/capa-snakes.webp" width="1100" height="467" alt="Serpente de cubos de luz enrolada em um cubo escuro" fetchpriority="high">
+  <section class="estudio-capa" id="inicio" aria-labelledby="t-estudio">
+    <h2 id="t-estudio">
+      <picture>
+        <source media="(max-width:700px)" srcset="img/logo-alphaiate-vertical.svg?v=3" width="1300" height="850">
+        <img src="img/logo-alphaiate.svg" alt="Alphaiate Studio" width="2337" height="388" fetchpriority="high">
+      </picture>
+    </h2>
+    <p class="visao" id="visao">Um estúdio de um homem só que, com uma tripulação virtual, transforma ideias em jogos e apps com método, cuidado e melhoria contínua.</p>
+    <a class="btn ouro" href="../">Conheça o estúdio</a>
+  </section>
+
+  <section class="capa" id="snakes">
+    <img class="capa-arte" src="../v2/img/capa-snakes.webp" width="1100" height="467" alt="Serpente de cubos de luz enrolada em um cubo escuro">
     <div class="capa-texto">
+      <p class="apresenta">Alphaiate Studio apresenta</p>
       <h1>Snakes <span>Neon 3D</span></h1>
       <p class="frase" id="frase">A cobra clássica, agora na superfície de um cubo.</p>
       <div class="botoes">
@@ -91,15 +104,30 @@
       <p class="retorno" id="retorno" role="status"></p>
     </form>
   </section>
+
+  <section class="parte estudio" id="estudio" aria-labelledby="t-mais">
+    <img class="estudio-logo" src="img/logo-alphaiate.svg" alt="" width="2337" height="388" loading="lazy">
+    <h2 id="t-mais">Mais do Alphaiate Studio</h2>
+    <article class="outro">
+      <img src="../v2/img/capa-mining.webp" alt="Base de mineração lunar, com a Terra ao fundo" width="1100" height="467" loading="lazy">
+      <div>
+        <h3>Mining the Moon: Lunar Corps</h3>
+        <p>Gerencie uma base de mineração lunar de hélio-3 e oxigênio.</p>
+        <div class="botoes">
+          <a class="btn ouro" href="../mining-the-moon/">Jogar</a>
+          <a class="btn outros" href="../#gamesTitle">Ver todos os jogos</a>
+        </div>
+      </div>
+    </article>
+  </section>
 </main>
 
 <footer>
-  <a class="logo-rodape" href="../"><img src="img/logo-alphaiate.svg" alt="Alphaiate Studio" width="265" height="44" loading="lazy"></a>
-  <p><a class="outros" href="../#gamesTitle">Conheça os outros jogos do estúdio</a></p>
+  <a class="logo-rodape" href="../"><img src="img/logo-alphaiate.svg" alt="Alphaiate Studio" width="2337" height="388" loading="lazy"></a>
   <p>Snakes Neon 3D é um jogo do <a href="../">Alphaiate Studio</a>, um estúdio independente de uma pessoa só. A tripulação que ajuda a fazer e a contar esta história é formada por personas criadas com IA.</p>
   <p><a href="../privacidade.html">Privacidade</a> · <span id="contato"></span></p>
   <p>Todos os direitos reservados.</p>
 </footer>
-<script src="pagina.js"></script>
+<script src="pagina.js?v=3"></script>
 </body>
 </html>

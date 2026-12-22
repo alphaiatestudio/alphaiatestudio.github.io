@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var CAMPOS = ["frase", "aviso", "jogar", "apk", "data", "loja", "situacao", "link", "botao", "versao", "email", "envio", "rotulo", "outros"];
+  var CAMPOS = ["frase", "aviso", "jogar", "apk", "data", "loja", "situacao", "link", "botao", "versao", "email", "envio", "rotulo", "outros", "estudio"];
   var SITUACAO_BUG = { aberto: "Aberto", analise: "Em análise", corrigido: "Corrigido" };
   var SITUACAO_ETAPA = { feito: "Feito", agora: "Agora", depois: "Depois" };
 
@@ -79,6 +79,7 @@
 
   function topo(p) {
     if (p.campos.frase) $("frase").textContent = p.campos.frase;
+    if (p.campos.estudio) $("visao").textContent = p.campos.estudio;
     var jogar = linkSeguro(p.campos.jogar), apk = linkSeguro(p.campos.apk);
     if (jogar) $("jogar").href = jogar;
     var outros = linkSeguro(p.campos.outros);

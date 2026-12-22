@@ -14,6 +14,8 @@
 
 # TOPO
 
+// "estudio" é a frase embaixo da marca do Alphaiate Studio.
+estudio: Um estúdio de um homem só que, com uma tripulação virtual, transforma ideias em jogos e apps com método, cuidado e melhoria contínua.
 frase: A cobra clássica, agora na superfície de um cubo.
 aviso: Alpha 2.9 aberta para jogar no navegador
 jogar: ../snakes-neon-3d-v2.9.html
