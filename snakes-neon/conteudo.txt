@@ -148,3 +148,11 @@ Sim. Desinstale antes de instalar pela Play Store. O progresso salvo nessa insta
 
 ## O Alphaiate Studio é uma empresa grande?
 Não. É um estúdio independente de uma pessoa só, com uma tripulação de personas criadas com IA que ajuda no trabalho.
+
+## Como saber se o jogo é seguro?
+O teste é feito pela própria Play Store, do Google, que analisa o app antes de liberá-lo aos testadores. No Android, o app pede apenas acesso à internet. A medição de uso só acontece se você aceitar, como explica a nossa política de privacidade: https://alphaiatestudio.github.io/privacidade.html
+
+## O que ganho como testador?
+Você joga antes do lançamento e ajuda a decidir o que melhorar no jogo.
+
+Também haverá um prêmio simbólico para dois dos 12 a 20 testadores: um na categoria Pontuação, para quem se destacar nos pontos, e outro na categoria Bughunter, para quem se destacar encontrando bugs.

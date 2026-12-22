@@ -95,9 +95,10 @@ h3{margin:0 0 6px;font:700 23px/1.2 var(--titulo)}
 
 .faq{max-width:760px;border-bottom:1px solid var(--linha)}
 .faq details{border-top:1px solid var(--linha)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;font:700 21px/1.25 var(--titulo);cursor:pointer;list-style:none}
+.faq summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 0;font:700 21px/1.25 var(--titulo);cursor:pointer;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";flex:none;color:var(--ciano);font-size:28px;line-height:1}
+.faq summary::before{content:"";flex:none;width:40px;height:16px;background:url(img/iate.svg) center/contain no-repeat}
+.faq summary::after{content:"+";flex:none;margin-left:auto;color:var(--ciano);font-size:28px;line-height:1}
 .faq details[open] summary::after{content:"\2212"}
 .faq .resposta{padding-bottom:10px}
 .relato{margin-top:40px;padding:28px;max-width:680px;background:var(--placa);border:1px solid var(--linha);border-radius:6px}
