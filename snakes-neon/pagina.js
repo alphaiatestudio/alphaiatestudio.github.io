@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var CAMPOS = ["frase", "aviso", "jogar", "apk", "data", "loja", "situacao", "link", "botao", "versao", "email"];
+  var CAMPOS = ["frase", "aviso", "jogar", "apk", "data", "loja", "situacao", "link", "botao", "versao", "email", "envio", "rotulo", "outros"];
   var SITUACAO_BUG = { aberto: "Aberto", analise: "Em análise", corrigido: "Corrigido" };
   var SITUACAO_ETAPA = { feito: "Feito", agora: "Agora", depois: "Depois" };
 
@@ -81,6 +81,8 @@
     if (p.campos.frase) $("frase").textContent = p.campos.frase;
     var jogar = linkSeguro(p.campos.jogar), apk = linkSeguro(p.campos.apk);
     if (jogar) $("jogar").href = jogar;
+    var outros = linkSeguro(p.campos.outros);
+    if (outros) Array.prototype.forEach.call(document.querySelectorAll("a.outros"), function (a) { a.href = outros; });
     $("aviso").textContent = p.campos.aviso || "";
     if (apk) {
       if (p.campos.aviso) $("aviso").appendChild(document.createTextNode(". "));
@@ -91,6 +93,7 @@
   }
 
   function lancamento(p) {
+    $("rotulo").textContent = p.campos.rotulo || "";
     $("data").textContent = p.campos.data || "Data a anunciar";
     paragrafos($("lancTexto"), p.texto);
     p.itens.forEach(function (it) {
@@ -102,6 +105,7 @@
       li.appendChild(trilho);
       li.appendChild(el("span", "sit", SITUACAO_ETAPA[s]));
       li.appendChild(el("h3", "", it.titulo));
+      if (it.campos.data) li.appendChild(el("p", "quando", it.campos.data));
       paragrafos(li, it.texto);
       $("etapas").appendChild(li);
     });
@@ -160,22 +164,116 @@
     mostrar("");
   }
 
-  function relato(email) {
+  /* Relato de bug. Com "envio" preenchido no conteudo.txt, vai direto (texto e imagem) para o e-mail do estúdio.
+     Sem ele: no celular abre o menu de compartilhar com a imagem junto; no computador baixa a imagem reduzida e abre o e-mail. */
+  var LADO_MAX = 1600, ENTRADA_MAX = 15 * 1024 * 1024;
+
+  function reduzir(arquivo) {
+    return new Promise(function (ok, erro) {
+      var url = URL.createObjectURL(arquivo), img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); erro(new Error("imagem")); };
+      img.onload = function () {
+        var k = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas"), x = c.getContext("2d");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(new File([b], "bug-snakes-neon.jpg", { type: "image/jpeg" })) : erro(new Error("imagem")); }, "image/jpeg", 0.82);
+      };
+      img.src = url;
+    });
+  }
+
+  function emBase64(arquivo) {
+    return new Promise(function (ok, erro) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(",")[1]); };
+      r.onerror = erro;
+      r.readAsDataURL(arquivo);
+    });
+  }
+
+  function relato(email, envio) {
+    var imagem = null, escolha = 0, direto = /^https:\/\/script\.google\.com\//.test(envio) ? envio : "";
+    var celular = window.matchMedia("(pointer: coarse)").matches;
+
+    function dizer(t) { $("retorno").textContent = t; }
+    function podeCompartilhar() { return !!(imagem && celular && navigator.canShare && navigator.canShare({ files: [imagem] })); }
+    function rotulo() { $("enviar").textContent = direto ? "Enviar relato" : podeCompartilhar() ? "Compartilhar por e-mail" : "Abrir no e-mail"; }
+    function tirar() { escolha++; imagem = null; $("r-imagem").value = ""; $("amostra").hidden = true; $("enviar").disabled = false; rotulo(); }
     function texto() {
       return "Aparelho: " + ($("r-aparelho").value.trim() || "não informado") +
         "\n\nO que eu estava fazendo: " + ($("r-fez").value.trim() || "não informado") +
         "\n\nO que aconteceu: " + $("r-houve").value.trim();
     }
+
+    $("relatoComo").textContent = direto
+      ? "O relato vai direto para o e-mail do estúdio. Não pedimos seu nome nem seu contato."
+      : "O relato abre no seu aplicativo de e-mail, pronto para enviar.";
+    rotulo();
+
+    $("r-imagem").addEventListener("change", function () {
+      var f = this.files[0], n = ++escolha;
+      imagem = null; $("amostra").hidden = true; $("enviar").disabled = false; dizer(""); rotulo();
+      if (!f) return;
+      if (f.size > ENTRADA_MAX) { tirar(); dizer("Essa imagem passa de 15 MB. Escolha uma menor."); return; }
+      $("enviar").disabled = true;
+      reduzir(f).then(function (r) {
+        if (n !== escolha) return;
+        imagem = r;
+        var l = new FileReader();
+        l.onload = function () { if (n === escolha) { $("amostraImg").src = l.result; $("amostra").hidden = false; } };
+        l.readAsDataURL(r);
+        $("enviar").disabled = false; rotulo();
+      }).catch(function () {
+        if (n === escolha) { tirar(); dizer("Não deu para abrir esse arquivo. Tente uma imagem JPG ou PNG."); }
+      });
+    });
+    $("tirar").addEventListener("click", tirar);
+
+    function abrirEmail() {
+      var corpo = texto();
+      if (imagem) {
+        var a = el("a"); a.href = URL.createObjectURL(imagem); a.download = imagem.name; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+        corpo += "\n\n(Anexe aqui a imagem " + imagem.name + ", que está nos seus downloads.)";
+      }
+      location.href = "mailto:" + email + "?subject=" + encodeURIComponent("Bug no Snakes Neon 3D") + "&body=" + encodeURIComponent(corpo.replace(/\n/g, "\r\n"));
+      dizer(imagem
+        ? "Baixamos a imagem reduzida (" + imagem.name + "). Anexe esse arquivo ao e-mail antes de enviar."
+        : "Se o seu e-mail não abriu, copie o relato e envie para " + email + ".");
+    }
+
+    function enviarDireto() {
+      $("enviar").disabled = true; dizer("Enviando...");
+      (imagem ? emBase64(imagem) : Promise.resolve("")).then(function (b64) {
+        // Texto simples de propósito: evita a checagem prévia do navegador, que o Apps Script não responde.
+        return fetch(direto, { method: "POST", body: JSON.stringify({ aparelho: $("r-aparelho").value.trim(), fez: $("r-fez").value.trim(), houve: $("r-houve").value.trim(), site: $("r-site").value, imagem: b64 }) });
+      }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) throw new Error(r.erro || "envio");
+        $("relato").reset(); tirar();
+        dizer("Relato enviado. Obrigado por ajudar a melhorar o jogo.");
+      }).catch(function (e) {
+        console.error(e);
+        $("enviar").disabled = false;
+        dizer("Não deu para enviar agora. Tente de novo ou copie o relato e mande para " + email + ".");
+      });
+    }
+
     $("relato").addEventListener("submit", function (e) {
       e.preventDefault();
-      location.href = "mailto:" + email + "?subject=" + encodeURIComponent("Bug no Snakes Neon 3D") + "&body=" + encodeURIComponent(texto().replace(/\n/g, "\r\n"));
-      $("retorno").textContent = "Se o seu e-mail não abriu, copie o relato e envie para " + email + ".";
+      if (direto) return enviarDireto();
+      if (!podeCompartilhar()) return abrirEmail();
+      navigator.share({ files: [imagem], title: "Bug no Snakes Neon 3D", text: "Para: " + email + "\n\n" + texto() }).then(
+        function () { dizer("Confira se o destinatário é " + email + "."); },
+        function (erro) { if (erro.name !== "AbortError") abrirEmail(); });
     });
     $("copiar").addEventListener("click", function () {
       if (!$("relato").reportValidity()) return;
       Promise.resolve().then(function () { return navigator.clipboard.writeText(texto()); }).then(
-        function () { $("retorno").textContent = "Relato copiado. Cole no grupo ou envie para " + email + "."; },
-        function () { $("retorno").textContent = "Não deu para copiar. Use o botão \"Abrir no e-mail\"."; });
+        function () { dizer("Relato copiado. Cole no grupo ou envie para " + email + "."); },
+        function () { dizer("Não deu para copiar. Selecione o texto e copie manualmente."); });
     });
     var a = el("a", "", email); a.href = "mailto:" + email;
     $("contato").appendChild(a);
@@ -192,7 +290,7 @@
     grupo(c.grupo || vazio);
     noticias(c.noticias || vazio);
     bugs(c.bugs || vazio);
-    relato((c.bugs || vazio).campos.email || "alphaiatestudio@gmail.com");
+    relato((c.bugs || vazio).campos.email || "alphaiatestudio@gmail.com", (c.bugs || vazio).campos.envio || "");
     // As partes só ganham altura agora; refaz o salto de links como /snakes-neon/#bugs.
     if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
   }).catch(function (e) {

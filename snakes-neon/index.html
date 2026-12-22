@@ -19,12 +19,13 @@
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
-  <a class="marca" href="#inicio">Snakes Neon 3D</a>
+  <a class="marca" href="../" aria-label="Alphaiate Studio, página inicial"><img src="img/logo-alphaiate.svg" alt="" width="169" height="28"></a>
   <nav aria-label="Partes da página">
     <a href="#lancamento">Lançamento</a>
     <a href="#grupo">Grupo</a>
     <a href="#noticias">Notícias</a>
     <a href="#bugs">Bugs</a>
+    <a class="outros" href="../#gamesTitle">Outros jogos</a>
   </nav>
 </header>
 
@@ -47,6 +48,7 @@
 
   <section class="parte" id="lancamento" aria-labelledby="t-lanc">
     <h2 id="t-lanc">Lançamento</h2>
+    <p class="rotulo" id="rotulo"></p>
     <p class="data" id="data"></p>
     <div class="texto" id="lancTexto"></div>
     <ol class="caminho" id="etapas"></ol>
@@ -70,15 +72,20 @@
 
     <form class="relato" id="relato">
       <h3>Achou um bug?</h3>
-      <p>Preencha e envie pelo seu e-mail. Nada fica guardado nesta página.</p>
+      <p id="relatoComo"></p>
       <label for="r-aparelho">Celular ou computador</label>
       <input id="r-aparelho" autocomplete="off" maxlength="120" placeholder="Ex.: Galaxy A15, Android 14">
       <label for="r-fez">O que você estava fazendo</label>
       <textarea id="r-fez" rows="2" maxlength="500"></textarea>
       <label for="r-houve">O que aconteceu</label>
       <textarea id="r-houve" rows="3" maxlength="800" required></textarea>
+      <label for="r-imagem">Imagem do bug (opcional)</label>
+      <input id="r-imagem" type="file" accept="image/*" aria-describedby="r-dica">
+      <p class="dica" id="r-dica">Uma foto ou captura de tela de até 15 MB. Ela é reduzida antes do envio. Evite mostrar dados pessoais.</p>
+      <div class="amostra" id="amostra" hidden><img id="amostraImg" alt="Imagem escolhida"><button class="btn" type="button" id="tirar">Tirar imagem</button></div>
+      <input class="isca" id="r-site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="botoes">
-        <button class="btn cheio" type="submit">Abrir no e-mail</button>
+        <button class="btn cheio" type="submit" id="enviar">Abrir no e-mail</button>
         <button class="btn" type="button" id="copiar">Copiar relato</button>
       </div>
       <p class="retorno" id="retorno" role="status"></p>
@@ -87,6 +94,8 @@
 </main>
 
 <footer>
+  <a class="logo-rodape" href="../"><img src="img/logo-alphaiate.svg" alt="Alphaiate Studio" width="265" height="44" loading="lazy"></a>
+  <p><a class="outros" href="../#gamesTitle">Conheça os outros jogos do estúdio</a></p>
   <p>Snakes Neon 3D é um jogo do <a href="../">Alphaiate Studio</a>, um estúdio independente de uma pessoa só. A tripulação que ajuda a fazer e a contar esta história é formada por personas criadas com IA.</p>
   <p><a href="../privacidade.html">Privacidade</a> · <span id="contato"></span></p>
   <p>Todos os direitos reservados.</p>

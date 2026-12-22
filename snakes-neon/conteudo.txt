@@ -17,19 +17,21 @@
 frase: A cobra clássica, agora na superfície de um cubo.
 aviso: Alpha 2.9 aberta para jogar no navegador
 jogar: ../snakes-neon-3d-v2.9.html
+outros: https://alphaiatestudio.github.io/#gamesTitle
 apk: ../snakes-neon-3d-v2.9.2.apk
 
 
 # LANÇAMENTO
 
-// Quando a data estiver decidida, troque aqui. Exemplo: data: 15 de março de 2030
-data: Data a anunciar
+// "rótulo" é a linha pequena em cima da data. Quando for certeza, troque "Previsão de lançamento" por "Lançamento".
+rótulo: Previsão de lançamento
+data: Sexta-feira, 29/01/2027
 // Quando o jogo estiver na loja, cole o link da Play Store aqui e o botão aparece.
 loja:
 
-O Snakes Neon 3D vai sair para Android, na Play Store. A data só será anunciada quando o teste com jogadores estiver encaminhado.
+O Snakes Neon 3D vai sair para Android, na Play Store. As datas são previsões e podem mudar conforme o teste com jogadores.
 
-// Etapas do caminho. situação pode ser: feito, agora ou depois
+// Etapas do caminho. situação pode ser: feito, agora ou depois. "data" é opcional.
 
 ## Alpha no navegador
 situação: feito
@@ -41,10 +43,12 @@ Procuramos de 15 a 20 pessoas com Android e conta Google.
 
 ## Teste fechado
 situação: depois
+data: Previsão: 11/01 a 25/01/2027
 14 dias seguidos jogando pela Play Store, antes do lançamento.
 
 ## Lançamento
 situação: depois
+data: Previsão: 29/01/2027
 Snakes Neon 3D na Play Store, para Android.
 
 
@@ -88,6 +92,9 @@ A versão 2.7 trouxe 12 skins em teste e uma calibração nova para o controle p
 // Não escreva nome, e-mail ou telefone de quem relatou.
 
 email: alphaiatestudio@gmail.com
+// Endereço que envia o relato com a imagem direto para o e-mail do estúdio (veja o LEIA-ME).
+// Vazio = o relato abre no aplicativo de e-mail do jogador.
+envio:
 
 ## Recorte da câmera pode cobrir botões com o celular deitado
 situação: análise

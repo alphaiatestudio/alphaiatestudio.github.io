@@ -4,7 +4,7 @@
 @font-face{font-family:Atkinson;font-weight:700;font-display:swap;src:url(fontes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
 :root{--fundo:#030607;--placa:#0a1214;--linha:#22373a;--texto:#e4f0ef;--calmo:#9fb5b4;--ciano:#45e6dc;--verde:#5cf2a4;--ambar:#f2b65c;--titulo:Rajdhani,"Arial Narrow",sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--fundo);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:100px;background:var(--fundo);color-scheme:dark}
 body{margin:0;background:var(--fundo);color:var(--texto);font:17px/1.6 Atkinson,system-ui,sans-serif;overflow-wrap:break-word}
 a{color:var(--ciano)}
 :focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
@@ -13,7 +13,9 @@ a{color:var(--ciano)}
 .pular:focus{left:12px;top:12px;z-index:9;background:var(--fundo);padding:12px}
 
 .topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,calc((100% - 1080px)/2));background:var(--fundo);border-bottom:1px solid var(--linha)}
-.marca{font:700 20px/1 var(--titulo);color:var(--texto);text-decoration:none;white-space:nowrap}
+.marca{display:flex;align-items:center;min-height:52px;flex:none}
+.marca img,.logo-rodape img{display:block}
+.logo-rodape{display:inline-block;margin-bottom:20px}
 .topo nav{display:flex}
 .topo nav a{display:flex;align-items:center;min-height:52px;padding:0 12px;color:var(--calmo);text-decoration:none;font-size:16px}
 .topo nav a:hover{color:var(--texto)}
@@ -39,6 +41,7 @@ h3{margin:0 0 6px;font:700 23px/1.2 var(--titulo)}
 .falha{width:min(1080px,100% - 40px);margin:24px auto 0;padding:16px;border:1px solid var(--ambar);border-radius:4px}
 .vazio{color:var(--calmo)}
 
+.parte .rotulo{margin:0 0 6px;font-size:19px}
 .parte .data{margin:0 0 14px;color:var(--ambar);font:700 clamp(38px,6vw,64px)/1 var(--titulo)}
 /* O caminho é a própria cobra: cada etapa é um trecho de células acesas ou apagadas */
 .caminho{list-style:none;margin:36px 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));row-gap:32px}
@@ -51,6 +54,7 @@ h3{margin:0 0 6px;font:700 23px/1.2 var(--titulo)}
 .caminho p{color:var(--calmo);font-size:16px;line-height:1.5}
 .sit{display:block;font-size:15px;color:var(--calmo)}
 .agora .sit{color:var(--ambar)}
+.parte .quando{margin:0 0 4px;color:var(--ambar)}
 
 .grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .grupos article{display:flex;flex-direction:column;align-items:flex-start;padding:24px;background:var(--placa);border:1px solid var(--linha);border-radius:6px}
@@ -77,6 +81,13 @@ h3{margin:0 0 6px;font:700 23px/1.2 var(--titulo)}
 .relato h3{font-size:28px}
 .relato label{display:block;margin:16px 0 6px}
 .relato input,.relato textarea{width:100%;padding:12px;border:1px solid #4a6669;border-radius:4px;background:var(--fundo);color:var(--texto);font:inherit;resize:vertical}
+.relato input[type=file]{cursor:pointer}
+.relato input::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid var(--ciano);border-radius:4px;background:transparent;color:var(--ciano);font:inherit;cursor:pointer}
+.relato .dica{margin:6px 0 0;color:var(--calmo);font-size:15px}
+.amostra{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:14px}
+.amostra img{max-width:180px;max-height:140px;border:1px solid var(--linha);border-radius:4px}
+.relato .isca{position:absolute;left:-9999px;width:1px}
+.btn:disabled{opacity:.55;cursor:default}
 .relato ::placeholder{color:#8aa09f;opacity:1}
 .relato .botoes{margin-top:20px}
 .parte .retorno{margin:14px 0 0;min-height:1.6em;color:var(--verde)}
@@ -86,9 +97,9 @@ footer p{margin:0 0 10px;max-width:70ch}
 
 @media(max-width:700px){
   .topo{flex-direction:column;align-items:stretch;gap:0;padding:0 20px}
-  .marca{display:none}
+  .marca{justify-content:center;min-height:48px}
   .topo nav{justify-content:space-between}
-  .topo nav a{padding:0 4px}
+  .topo nav a{padding:0 2px;font-size:clamp(13px,3.9vw,16px);min-height:46px;white-space:nowrap}
   .topo nav a:last-child{margin-right:0}
   .capa{display:block;min-height:0}
   .capa-arte{position:static;display:block;width:150%;margin:12px 0 -24px -25%;transform:none}
