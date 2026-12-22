@@ -174,6 +174,18 @@
     mostrar("");
   }
 
+  function perguntas(p) {
+    p.itens.forEach(function (it) {
+      var d = el("details"), r = el("div", "resposta");
+      d.appendChild(el("summary", "", it.titulo));
+      paragrafos(r, it.texto);
+      d.appendChild(r);
+      $("listaFaq").appendChild(d);
+    });
+    // Sem perguntas no conteudo.txt, a parte e o atalho somem.
+    if (!p.itens.length) { $("faq").hidden = true; document.querySelector('a[href="#faq"]').hidden = true; }
+  }
+
   /* Relato de bug. Com "envio" preenchido no conteudo.txt, vai direto (texto e imagem) para o e-mail do estúdio.
      Sem ele: no celular abre o menu de compartilhar com a imagem junto; no computador baixa a imagem reduzida e abre o e-mail. */
   var LADO_MAX = 1600, ENTRADA_MAX = 15 * 1024 * 1024;
@@ -300,6 +312,7 @@
     grupo(c.grupo || vazio);
     noticias(c.noticias || vazio);
     bugs(c.bugs || vazio);
+    perguntas(c.perguntas || vazio);
     relato((c.bugs || vazio).campos.email || "alphaiatestudio@gmail.com", (c.bugs || vazio).campos.envio || "");
     // As partes só ganham altura agora; refaz o salto de links como /snakes-neon/#bugs.
     if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });

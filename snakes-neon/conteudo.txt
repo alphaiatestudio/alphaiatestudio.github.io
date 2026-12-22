@@ -122,3 +122,29 @@ Acontecia com o tamanho inicial grande em tabuleiros pequenos.
 situação: corrigido
 versão: versões de outubro
 As frutas extras do Festival e do Sandbox podiam nascer em cima de outra fruta.
+
+
+# PERGUNTAS
+
+// Cada "##" é uma pergunta; o texto embaixo é a resposta, que abre ao tocar.
+
+## O que é o Snakes Neon 3D?
+É o jogo clássico da cobrinha, só que ela anda pela superfície de um cubo. É um jogo do Alphaiate Studio.
+
+## Precisa pagar para jogar?
+A versão de teste é gratuita. Os anúncios e as compras que aparecem nela são simulados: nada é cobrado.
+
+## Em que aparelhos funciona?
+No navegador do computador e do celular. O app é para Android.
+
+## Como se controla a cobra?
+No computador, com as setas ou WASD. No celular em pé, deslizando o dedo. Com o celular deitado, tocando nas laterais da tela. No app para Android também dá para inclinar o aparelho.
+
+## Como viro testador?
+Entre no grupo do Google que está na parte Grupo desta página, com a mesma conta Google do seu Android. O link para aceitar o teste chega por lá.
+
+## Já instalei o jogo pelo site. Preciso fazer algo?
+Sim. Desinstale antes de instalar pela Play Store. O progresso salvo nessa instalação será apagado.
+
+## O Alphaiate Studio é uma empresa grande?
+Não. É um estúdio independente de uma pessoa só, com uma tripulação de personas criadas com IA que ajuda no trabalho.

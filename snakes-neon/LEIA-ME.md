@@ -16,6 +16,7 @@ Endereço: https://alphaiatestudio.github.io/snakes-neon/
 | Anotar um bug | Parte `# BUGS`, copiar um bloco `##` e trocar o texto |
 | Marcar um bug como resolvido | Trocar para `situação: corrigido` |
 | Mudar as datas previstas | Parte `# LANÇAMENTO`, trocar `data:` no topo da parte e dentro das etapas |
+| Mudar o FAQ | Parte `# PERGUNTAS`, copiar um bloco `##` (pergunta) e escrever a resposta embaixo |
 | Avançar uma etapa | Parte `# LANÇAMENTO`, trocar `situação:` para `feito`, `agora` ou `depois` |
 | Trocar a versão do jogo | Parte `# TOPO`, trocar `aviso:`, `jogar:` e `apk:` |
 
