@@ -74,6 +74,10 @@ Para quem tem 16 anos ou mais e um Android com conta Google. Entre no grupo com 
 
 // A mais nova fica em cima. Para publicar, copie um bloco inteiro e troque o texto.
 
+## Conheça Túneis Siderais
+data: 22/12/2026
+O jogo mais novo do estúdio já tem uma versão de testes no navegador. Ele está no fim desta página.
+
 ## A página de lançamento está no ar
 data: 21/12/2026
 Tudo sobre o Snakes Neon 3D agora fica em um lugar só: a situação do lançamento, o grupo, as notícias e a lista de bugs.

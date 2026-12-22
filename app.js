@@ -11,6 +11,12 @@
         // coloque seus prints reais em img/prints/ (WebP ou PNG) e liste aqui
         shots: ["img/prints/mining-1.webp"]
       },
+      // Túneis Siderais: jogo em desenvolvimento, versão de testes na pasta tuneis-siderais/
+      tuneis: {
+        title: "Túneis Siderais",
+        url: "https://alphaiatestudio.github.io/tuneis-siderais/",
+        shots: ["img/prints/tuneis-siderais-cabine.webp", "img/prints/tuneis-siderais-colmeia.webp", "img/prints/tuneis-siderais-plasma.webp", "img/prints/tuneis-siderais-placas.webp"]
+      },
       // Snakes Neon 3D (v2.9 em teste). Troque o print de img/prints/snakes-neon-3d-1.webp pela arte final.
       snakes3d: {
         title: "SNAKES NEON 3D",
@@ -48,6 +54,9 @@
       mining_desc: "Prospecte hélio lunar, administre o oxigênio e financie a Base Tranquilidade. Feito para jogar no celular, em pé; dá para instalar na tela inicial.",
       snake_tag: "Arcade 3D",
       snake_desc: "A cobrinha anda na superfície de um cubo. Portais, missões, modos de jogo, skins e highscores.",
+      tuneis_tag: "Em desenvolvimento", btn_test: "Jogar a versão de testes",
+      tuneis_desc: "Escolha a rota, escolha a nave e atravesse um buraco de minhoca. No celular, você pilota inclinando o aparelho. É fácil de aprender, e o modo \"nunca morre\" deixa qualquer pessoa chegar ao fim da viagem.",
+      tuneis_note: "Versão de testes: ainda vai mudar bastante. No celular, abra no Chrome para o controle por inclinação funcionar.",
       snakes3d_tag: "Em teste · Arcade 3D",
       snakes3d_desc: "A nova geração da cobra do cubo: toque nas laterais da tela, skins e, no app, controle por inclinação.",
       btn_apk: "Baixar APK", foot_privacy: "Privacidade",
@@ -70,6 +79,9 @@
       mining_desc: "Prospect lunar helium, manage your oxygen and fund Tranquility Base. Built for phones, played upright; installable on your home screen.",
       snake_tag: "3D Arcade",
       snake_desc: "The little snake crawls across the surface of a cube. Portals, missions, game modes, skins and highscores.",
+      tuneis_tag: "In development", btn_test: "Play the test version",
+      tuneis_desc: "Pick a route, pick a ship and fly through a wormhole. On your phone, you steer by tilting it. It is easy to learn, and the \"never die\" mode lets anyone reach the end of the trip.",
+      tuneis_note: "Test version, in Portuguese: a lot will still change. On your phone, open it in Chrome so tilt control works.",
       snakes3d_tag: "In testing · 3D Arcade",
       snakes3d_desc: "The next generation of the cube snake: tap the sides of the screen, skins and, in the app, tilt control.",
       btn_apk: "Download APK", foot_privacy: "Privacy",
@@ -92,6 +104,9 @@
       mining_desc: "Prospecta helio lunar, gestiona el oxígeno y financia la Base Tranquilidad. Hecho para jugar en el móvil, de pie; se instala en la pantalla de inicio.",
       snake_tag: "Arcade 3D",
       snake_desc: "La serpiente avanza por la superficie de un cubo. Portales, misiones, modos de juego, skins y récords.",
+      tuneis_tag: "En desarrollo", btn_test: "Jugar la versión de prueba",
+      tuneis_desc: "Elige la ruta, elige la nave y atraviesa un agujero de gusano. En el móvil, pilotas inclinando el aparato. Es fácil de aprender, y el modo \"nunca muere\" deja que cualquiera llegue al final del viaje.",
+      tuneis_note: "Versión de prueba, en portugués: todavía cambiará mucho. En el móvil, ábrela en Chrome para que funcione el control por inclinación.",
       snakes3d_tag: "En pruebas · Arcade 3D",
       snakes3d_desc: "La nueva generación de la serpiente del cubo: toca los lados de la pantalla, skins y, en la app, control por inclinación.",
       btn_apk: "Descargar APK", foot_privacy: "Privacidad",
@@ -114,6 +129,9 @@
       mining_desc: "勘探月球氦，管理氧气，为静海基地筹集资金。专为手机竖屏游玩设计，可添加到主屏幕。",
       snake_tag: "3D 街机",
       snake_desc: "小蛇在立方体表面爬行。传送门、任务、多种模式、皮肤和最高分。",
+      tuneis_tag: "开发中", btn_test: "试玩测试版",
+      tuneis_desc: "选择航线，选择飞船，穿越虫洞。在手机上，倾斜手机即可驾驶。上手很容易，“永不坠毁”模式让每个人都能抵达终点。",
+      tuneis_note: "测试版，目前仅有葡萄牙语，之后还会有很大改动。手机上请用 Chrome 打开，倾斜操作才能生效。",
       snakes3d_tag: "测试中 · 3D 街机",
       snakes3d_desc: "新一代立方体贪吃蛇：点击屏幕两侧转向、皮肤，在应用中还能倾斜手机操作。",
       btn_apk: "下载 APK", foot_privacy: "隐私",

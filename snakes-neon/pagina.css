@@ -31,6 +31,17 @@ a{color:var(--ciano)}
 .estudio h2{color:var(--ouro)}
 .outro{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;padding:20px;border:1px solid var(--ouro);border-radius:6px;background:var(--placa)}
 .outro>img{display:block;width:100%;height:auto;border-radius:4px}
+/* Último jogo em desenvolvimento, no fim da página */
+.novo h2{color:var(--ouro)}
+.novo article{border:1px solid var(--ouro);border-radius:6px;background:var(--placa);overflow:hidden}
+.novo img{display:block;width:100%}
+.novo-capa{height:auto}
+.novo-texto{padding:28px}
+.novo-texto h3{margin:0 0 14px;font-size:44px;line-height:1}
+.novo-texto ul{margin:0 0 22px;padding-left:1.2em}
+.novo-texto .aviso{margin:16px 0 0}
+.novo-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.novo-fotos img{height:100%;aspect-ratio:16/9;object-fit:cover}
 .topo nav{display:flex}
 .topo nav a{display:flex;align-items:center;min-height:52px;padding:0 12px;color:var(--calmo);text-decoration:none;font-size:16px}
 .topo nav a:hover{color:var(--texto)}
@@ -126,6 +137,10 @@ footer p{margin:0 0 10px;max-width:70ch}
   .estudio-capa h2{max-width:420px}
   .visao{font-size:18px}
   .outro{grid-template-columns:1fr}
+  .novo-texto{padding:20px}
+  .novo-texto h3{font-size:36px}
+  .novo-texto .btn{flex:1 1 auto}
+  .novo-fotos{grid-template-columns:1fr}
   .topo nav{justify-content:space-between}
   .topo nav a{padding:0 2px;font-size:clamp(13px,3.9vw,16px);min-height:46px;white-space:nowrap}
   .topo nav a:last-child{margin-right:0}
