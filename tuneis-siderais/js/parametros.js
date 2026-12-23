@@ -26,7 +26,7 @@ grupo('marcha', 'Marcha', 'Marcha alta vale mais pontos e dá menos tempo para r
   n('marchas', 'Quantas marchas', 5, 2, 6, 1), n('marchaIni', 'Marcha de cruzeiro (ao começar)', 3, 1, 6, 1),
   n('m1', 'Velocidade da 1ª', 0.7, 0.3, 3, 0.05, '1 é a velocidade de cruzeiro.'), n('m2', 'Velocidade da 2ª', 0.85, 0.3, 3, 0.05), n('m3', 'Velocidade da 3ª', 1, 0.3, 3, 0.05), n('m4', 'Velocidade da 4ª', 1.25, 0.3, 3, 0.05), n('m5', 'Velocidade da 5ª', 1.55, 0.3, 3, 0.05), n('m6', 'Velocidade da 6ª', 1.9, 0.3, 3, 0.05),
   n('trocaTempo', 'Espera entre trocas', 0.18, 0, 1, 0.02, 'Em segundos.'), n('marchaGiro', 'Manobra acompanha a marcha', 0.5, 0, 1, 0.05, '0: não muda. 1: vira na mesma proporção.'),
-  n('marchaPontos', 'Prêmio da marcha nos pontos', 1, 0, 3, 0.1), b('marchaCai', 'Bater derruba uma marcha', false),
+  n('marchaPontos', 'Prêmio da marcha nos pontos', 0.8, 0, 3, 0.1), b('marchaCai', 'Bater derruba uma marcha', false),
 ]);
 grupo('laser', 'Laser', 'Cada nave usa um tipo. A escolha de cada nave fica no grupo Naves.', [
   n('mira', 'Mira assistida', 0.16, 0, 0.8, 0.02, 'Quanto o tiro perdoa a pontaria.'), n('alcance', 'Alcance', 95, 30, 135, 5),
@@ -52,9 +52,27 @@ grupo('obst', 'Obstáculos', 'O percurso é sempre possível: o jogo garante um 
   n('pesoCristais', 'Cristais: frequência', 1, 0, 5, 0.5), n('pesoPortao', 'Portão: frequência', 1, 0, 5, 0.5), n('pesoCoral', 'Coral: frequência', 1, 0, 5, 0.5), n('pesoRaizes', 'Raízes: frequência', 1, 0, 5, 0.5),
   n('livreIni', 'Segundos livres no começo do trecho', 4, 1, 15, 0.5), n('livreFim', 'Segundos livres no fim do trecho', 3, 0, 15, 0.5),
 ]);
-grupo('gotas', 'Gotas e pontos', 'As gotas mostram o caminho e recarregam o escudo.', [
-  n('gotaChance', 'Quantidade de gotas', 0.62, 0, 1, 0.02), n('gotaPasso', 'Distância entre gotas', 6.5, 3, 25, 0.5), n('gotaRaio', 'Alcance para pegar', 1.35, 0.4, 5, 0.05), n('gotaRaioCalmo', 'Alcance no nunca morre', 1.9, 0.4, 5, 0.05),
-  n('gotaEscudo', 'Gotas para recarregar um escudo', 10, 1, 50, 1), n('ptGota', 'Pontos por gota', 5, 0, 200, 1), n('ptRaspou', 'Pontos por passar raspando', 40, 0, 1000, 5), n('ptPassou', 'Pontos por obstáculo vencido', 10, 0, 500, 5), n('ptTrecho', 'Pontos por trecho completo', 250, 0, 5000, 10),
+grupo('bateria', 'Bateria', 'Motor, laser e escudo bebem da mesma bateria.', [
+  n('batCap', 'Tamanho da bateria', 100, 20, 400, 5), n('batNave', 'Diferença por nota de velocidade', 8, 0, 20, 1, 'Nave lenta carrega bateria maior.'), n('batGasto', 'Consumo geral', 1, 0, 3, 0.05, 'Multiplica todos os gastos. 0: bateria infinita.'), n('batCalmo', 'Consumo no nunca morre', 0.5, 0, 1, 0.05),
+  n('batMotor', 'Motor: gasto na marcha alta', 3.4, 0, 12, 0.1), n('batNeutro', 'Motor: velocidade em que não gasta', 0.85, 0.3, 1.5, 0.05, 'Acima disso gasta; abaixo, recarrega.'), n('batRecarga', 'Motor: recarga na marcha lenta', 6, 0, 30, 0.5),
+  n('batLaser', 'Laser: gasto', 9, 0, 40, 0.5), n('escCusto', 'Escudo: energia para refazer um', 12, 0, 60, 1), n('escTempo', 'Escudo: segundos para refazer um', 14, 1, 90, 1), n('escEspera', 'Escudo: segundos sem bater para começar', 3, 0, 20, 0.5),
+  n('apagaoVolta', 'Bateria vazia: religa com', 0.25, 0.05, 0.9, 0.05), n('apagaoPontos', 'Bateria vazia: valor dos pontos', 0.25, 0, 1, 0.05),
+  n('postoCarga', 'Posto de reparo: recarga', 40, 0, 200, 5), n('ptBateria', 'Pontos por 1% que sobrar na chegada', 10, 0, 100, 1),
+]);
+const modo = (id, nome, v, cor) => [...[['Motor', 'gasto do motor'], ['Laser', 'gasto do laser'], ['Dano', 'força do laser'], ['Escudo', 'rapidez do escudo'], ['Pontos', 'pontos']].map(([k, r], i) => n(id + k, `${nome}: ${r}`, v[i], 0, 4, 0.05)), c('cor' + id[0].toUpperCase() + id.slice(1), nome + ': cor', cor)];
+grupo('modos', 'Modos de voo e Lume', 'Cada modo é bom numa coisa e fraco em outra. A Lume sugere quando trocar.', [
+  ...modo('brisa', 'Brisa', [0.55, 0.7, 0.8, 0.6, 1], '#5cf2b0'), ...modo('abrigo', 'Abrigo', [1, 1, 0.8, 2.6, 0.9], '#3fd8ff'), ...modo('lanca', 'Lança', [1.5, 1, 1.7, 0.25, 1.4], '#ff6a3d'),
+  n('lumeBaixa', 'Lume: avisa bateria baixa em', 0.28, 0.05, 0.8, 0.01), n('lumeCheia', 'Lume: avisa bateria cheia em', 0.75, 0.3, 1, 0.01), n('lumeTempo', 'Lume: segundos de cada dica', 6, 2, 20, 0.5), n('lumeVolta', 'Lume: segundos para repetir a dica', 18, 2, 90, 1),
+]);
+grupo('itens', 'Itens', 'Íon recarrega, escama refaz o escudo, prisma fica guardado, nova libera energia.', [
+  n('itemRaio', 'Alcance para pegar', 1.5, 0.4, 5, 0.05), n('itemTam', 'Tamanho na tela', 1, 0.4, 2.5, 0.05), n('itemDesvio', 'Distância do caminho', 0.6, 0, 1.5, 0.05, 'Quanto a pessoa precisa desviar.'), n('ptItem', 'Pontos por item', 20, 0, 500, 5),
+  n('ionCada', 'Íon: segundos entre um e outro', 15, 0, 90, 1), n('ionCarga', 'Íon: quanto recarrega', 7, 0, 100, 1), n('ionFila', 'Íon: quantos em fila', 3, 1, 8, 1), n('ionDesvio', 'Íon: distância do caminho', 0.45, 0, 1.5, 0.05),
+  n('fqEscama', 'Escama: frequência', 2, 0, 10, 1), n('fqPrisma', 'Prisma: frequência', 2, 0, 10, 1), n('fqNova', 'Nova: frequência', 1, 0, 10, 1), n('fqNada', 'Sem item: frequência', 10, 0, 40, 1), n('novaTempo', 'Nova: segundos de energia livre', 7, 1, 30, 0.5),
+  c('corIon', 'Íon', '#8dff2e'), c('corEscama', 'Escama', '#38c6ff'), c('corPrisma', 'Prisma', '#ff5fd2'), c('corNova', 'Nova', '#fff1b8'),
+]);
+grupo('gotas', 'Centelhas e pontos', 'As centelhas mostram o caminho e valem pontos.', [
+  n('gotaChance', 'Quantidade de centelhas', 0.62, 0, 1, 0.02), n('gotaPasso', 'Distância entre centelhas', 6.5, 3, 25, 0.5), n('gotaRaio', 'Alcance para pegar', 1.35, 0.4, 5, 0.05), n('gotaRaioCalmo', 'Alcance no nunca morre', 1.9, 0.4, 5, 0.05),
+  n('ptGota', 'Pontos por centelha', 5, 0, 200, 1), n('ptRaspou', 'Raspão: pontos', 40, 0, 1000, 5), n('rasFolga', 'Raspão: quão perto', 0.5, 0.1, 2, 0.05, 'Distância da parede que ainda conta.'), n('rasMax', 'Raspão: multiplicador máximo', 5, 1, 20, 1), n('rasTempo', 'Raspão: segundos para manter a sequência', 9, 1, 40, 0.5), n('rasEnergia', 'Raspão: energia que devolve', 3, 0, 40, 0.5), n('ptPassou', 'Pontos por obstáculo vencido', 10, 0, 500, 5), n('ptTrecho', 'Pontos por trecho completo', 250, 0, 5000, 10),
 ]);
 const nota = (id, nome, v, laser, cor, nomeV, lema) => [t(id + '_nome', nome + ': nome', nomeV, 14), t(id + '_lema', nome + ': frase', lema, 70), ...[['escudo', 'escudo'], ['vida', 'vida'], ['giro', 'rapidez'], ['facil', 'facilidade'], ['motor', 'velocidade']].map(([k, r], i) => n(id + '_' + k, `${nome}: ${r}`, v[i], 1, 5, 1)), o(id + '_laser', nome + ': laser', laser, TIPOS_LASER), c(id + '_cor', nome + ': cor', cor), c(id + '_tiro', nome + ': cor do laser', { prumo: '#ff4fd8', casulo: '#2ef2ff', vigia: '#c6ff3c', brasa: '#ffd23c' }[id])];
 grupo('naves', 'Naves', 'Notas de 1 a 5. Aqui o limite de 15 pontos não vale.', [
@@ -73,7 +91,7 @@ grupo('cores', 'Cores', 'Cada trecho tem quatro cores de luz (a primeira domina)
   n('matiz', 'Girar todas as cores', 0, -180, 180, 5, 'Em graus. Muda a paleta inteira de uma vez.'), n('satura', 'Intensidade das cores', 1, 0, 1.6, 0.05), n('parede', 'Cor nas paredes', 1, 0, 2.5, 0.05), n('filetes', 'Brilho das linhas', 1, 0, 2.5, 0.05), n('aneis', 'Brilho dos anéis', 1, 0, 2.5, 0.05), n('correCor', 'Cores correndo pelo túnel', 0.35, 0, 2, 0.05),
   ...[['calmo', 'Calmo'], ['nebulosa', 'Nebulosa'], ['detritos', 'Detritos'], ['mare', 'Maré'], ['atalho', 'Atalho']].flatMap(([k, r]) => [...PAL[k].map((h, i) => c(`cor_${k}_${i + 1}`, `${r}: cor ${i + 1}`, h)), ...FUNDO[k].map((h, i) => c(`fundo_${k}_${i + 1}`, `${r}: parede ${i + 1}`, h))]),
   ...['#ff3f9a', '#8a4bff', '#2f8bff', '#ff6a2b', '#ff3344', '#15c8d8'].map((h, i) => c('obst_' + (i + 1), 'Obstáculo: cor ' + (i + 1), h)),
-  c('corGota', 'Gotas', '#ffb01f'), c('corGuia', 'Caminho livre', '#2ee68f'), c('corEscudo', 'Escudo', '#3fb8ff'), c('corChama', 'Fogo do motor', '#ff8a1f'),
+  c('corGota', 'Centelhas', '#ffb01f'), c('corGuia', 'Caminho livre', '#2ee68f'), c('corEscudo', 'Escudo', '#3fb8ff'), c('corChama', 'Fogo do motor', '#ff8a1f'),
   c('corAsteroide', 'Asteroide', '#ffa95a'), c('corDrone', 'Drone', '#ff3fae'), c('corMina', 'Mina', '#ff3030'), c('corCapsula', 'Cápsula', '#5dffb5'), c('corSentinela', 'Sentinela', '#9a6bff'),
 ]);
 grupo('efeitos', 'Efeitos', 'Partículas, tremor e câmera lenta.', [
@@ -118,7 +136,7 @@ export function carregar(m) { padrao(); let k = 0; for (const id in m) if (Objec
 
 export const PRONTAS = [
   ['Padrão', {}],
-  ['Criança pequena', { velBase: 14, passoFacil: 6, passoDificil: 4, vaoFacil: 1.4, vaoDificil: 1.1, perigoGeral: 0.4, laserAuto: true, semCalor: true, mira: 0.4, tamAlvos: 1.5, gotaRaio: 2.4, botaoTam: 1.4, ajudaMax: 0.7, balanco: 0, invul: 3 }],
+  ['Criança pequena', { velBase: 14, passoFacil: 6, passoDificil: 4, vaoFacil: 1.4, vaoDificil: 1.1, perigoGeral: 0.4, laserAuto: true, semCalor: true, batGasto: 0.3, mira: 0.4, tamAlvos: 1.5, gotaRaio: 2.4, botaoTam: 1.4, ajudaMax: 0.7, balanco: 0, invul: 3 }],
   ['Mãos sensíveis', { grauLeve: 8, grauNormal: 12, zonaMorta: 3.5, suaveSensor: 8, laserAuto: true, botaoTam: 1.5, botaoOpaco: 0.85, velBase: 16, tremor: 0, lenta: 0, ajudaMax: 0.6 }],
   ['Arcade', { velBase: 26, m4: 1.4, m5: 1.8, marchas: 6, m6: 2.2, densAlvos: 1, rajCad: 16, dupCad: 9, leqCad: 6, esfria: 0.7, ptcQuebra: 2600, ptcDestroi: 320, riscos: 300, perigoGeral: 1.3 }],
   ['Passeio colorido', { velBase: 15, perigoGeral: 0.2, densAlvos: 0.2, passoFacil: 7, correCor: 1.4, parede: 1.8, filetes: 1.5, aneis: 1.5, gotaChance: 1, curvas: 1.6, riscos: 40 }],

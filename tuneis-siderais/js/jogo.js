@@ -6,6 +6,7 @@ import { criarOficina, lembrar } from './oficina.js';
 import { TIPOS, encurtar, novaGalaxia } from './galaxia.js';
 import { bater, criar, estrelas, guia, minutos, passo, retomar, trocar, volta as arco } from './travessia.js';
 import { ALVOS } from './laser.js';
+import { ITENS, MODOS, cheia, gastoMotor, mudarModo } from './energia.js';
 import { Inclinacao } from './inclinacao.js';
 import { TEXTURAS, Tunel } from './tunel.js';
 import { criarMapa } from './mapa3d.js';
@@ -18,7 +19,7 @@ const svg = (vb, inner) => { const d = document.createElement('div'); d.innerHTM
 const num = v => v.toFixed(1).replace('.', ',').replace(',0', '');
 
 /* ---------- escolhas guardadas neste aparelho ---------- */
-const E = { modo: 'aventura', rapido: false, faixa: 'normal', guia: 'auto', controle: 'inclinar', cabine: false, textura: 'placas', quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, letras: false, voz: false, som: true, fps: false, rota: 'media', semente: 'ALPHA-7', nave: 'prumo', custom: { ...NAVES[4].n }, laserCustom: 'leque', tut: false };
+const E = { modo: 'aventura', rapido: false, faixa: 'normal', guia: 'auto', controle: 'inclinar', cabine: false, textura: 'placas', quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, letras: false, voz: false, som: true, fps: false, rota: 'media', semente: 'ALPHA-7', nave: 'prumo', custom: { ...NAVES[4].n }, laserCustom: 'leque', tut: false, lume: 'auto', prismas: 0 };
 lembrar(); sincronizar();
 try { const g = JSON.parse(localStorage.getItem('ws_07') || '{}'); for (const k in g) if (k in E && typeof g[k] === typeof E[k]) E[k] = g[k]; } catch (e) { /* sem memória: começa do zero */ }
 const guardar = () => { try { localStorage.setItem('ws_07', JSON.stringify(E)); } catch (e) { /* idem */ } };
@@ -46,6 +47,7 @@ function aplicar() {
   const h = document.documentElement.classList; h.toggle('letras', E.letras); h.toggle('quieto', E.quieto);
   inc.usarSensor = E.controle !== 'botoes'; $('b-mover').textContent = E.controle === 'botoes' ? 'Mover: botões' : 'Mover: inclinando'; $('b-centro').hidden = !TOQUE || E.controle === 'botoes'; $('b-mover').hidden = !TOQUE; setas();
   T.calmo = E.quieto; if (!TEXTURAS.some(x => x[0] === E.textura)) E.textura = 'placas'; T.cabine = E.cabine; T.texturizar(E.textura); $('jogo').classList.toggle('cabine', E.cabine); $('b-tex').textContent = 'Túnel: ' + TEXTURAS.find(x => x[0] === E.textura)[1]; $('b-cam').textContent = E.cabine ? 'Câmera: dentro' : 'Câmera: atrás'; $('pv-textura').value = E.textura; inc.faixa = E.faixa; som.setMuted(!E.som); som.setVolume(P.volGeral); { const r = document.documentElement.style; r.setProperty('--tut', P.tutOpaco); r.setProperty('--av', P.avisoOpaco); r.setProperty('--bt', P.botaoTam); r.setProperty('--bo', P.botaoOpaco); $('jogo').classList.toggle('trocado', P.ladosTrocados); $('nivel').style.display = P.verNivel ? '' : 'none'; $('h-pontos').style.display = P.verPontos ? '' : 'none'; }
+  document.querySelectorAll('[data-voo]').forEach(b => b.style.setProperty('--c', P[MODOS[b.dataset.voo].cor]));
   $('fps').hidden = !E.fps; if (mapa) mapa.calmo = E.quieto; if (palco) palco.calmo = E.quieto;
   document.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === E.modo)); $('k-rapido').checked = E.rapido;
   guardar();
@@ -118,7 +120,7 @@ function telaNave(so3d = true) {
     else li.append(el('span', { textContent: v }));
     box.append(li);
   }
-  $('nave-dica').textContent = dica();
+  $('nave-dica').textContent = dica(); $('nave-prismas').textContent = `Bateria desta nave: ${Math.round(Math.max(20, P.batCap + (3 - n.motor) * P.batNave))}.${E.prismas ? ` Prismas guardados: ${E.prismas}, para pinturas que ainda vão chegar.` : ''}`;
   coresNave(); if (so3d) palco.mostrar(nv.casco, n); palco.ligar(); enquadrar();
 }
 function enquadrar() {
@@ -152,19 +154,40 @@ function pintarHud() {
   const f = S.f, pôr = (id, n, m, d, nome) => { const b = $(id); b.textContent = ''; for (let i = 0; i < m; i++) b.append(svg('0 0 24 24', d(i < n))); b.setAttribute('aria-label', `${nome}: ${n} de ${m}`); };
   $('h-escudo').hidden = !!S.tut; $('h-vida').hidden = S.calmo || !!S.tut;
   if (!S.tut) { pôr('h-escudo', S.escudo, f.escudo, on => HEX(on ? '#1593bd' : 'rgba(10,20,50,.6)'), 'Escudo'); pôr('h-vida', S.vida, f.vida, on => COR_(on ? '#ff4d78' : 'rgba(40,12,30,.6)'), 'Vida'); }
-  marcador();
+  marcador(); pintarModo();
   if (S.tut) { $('h-trecho').textContent = 'Tutorial'; $('h-prog').textContent = ''; return; }
   $('h-trecho').textContent = `Trecho ${S.trecho + 1} de ${S.trechos.length}`;
   const p = $('h-prog'); if (p.children.length !== S.trechos.length) { p.textContent = ''; for (const t of S.trechos) { const i = el('i'); i.style.setProperty('--c', TIPOS[t.tipo].cor); p.append(i); } }
 }
 const CM = ['#35c9ff', '#2ff5a8', '#ffe04a', '#ff9a1f', '#ff3f7f', '#b45cff'];
 function marcador() { const m = $('h-marcha'); m.textContent = ''; m.append(el('b', { textContent: S.marcha })); for (let i = 1; i <= P.marchas; i++) { const x = el('i', { className: i <= S.marcha ? 'on' : '' }); x.style.height = 8 + i * 22 / P.marchas + 'px'; x.style.setProperty('--c', CM[i - 1]); m.append(x); } m.setAttribute('aria-label', `Marcha ${S.marcha} de ${P.marchas}`); }
+function pintarModo() { const m = MODOS[S.voo]; $('jogo').style.setProperty('--modo', P[m.cor]); document.querySelectorAll('[data-voo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.voo === S.voo)); }
+// Bateria: barra, porcentagem e cor. Só mexe na tela quando o número muda.
+let batAnt = '';
+function pintarBateria() {
+  const k = cheia(S), livre = S.nova > 0, pc = livre ? 'livre' : Math.round(k * 100) + '%', sobe = !livre && gastoMotor(S) < 0 && k < 1, chave = pc + sobe + S.apagao; $('h-bat').querySelector('.tubo i').style.transform = `scaleX(${livre ? 1 : k.toFixed(3)})`; if (chave === batAnt) return; batAnt = chave;
+  const h = $('h-bat'); h.style.setProperty('--cb', livre ? P.corNova : k < P.lumeBaixa ? '#ff5a4a' : k < 0.5 ? '#ffd23c' : P.corIon); h.classList.toggle('baixa', !livre && k < P.lumeBaixa / 2); h.classList.toggle('sobe', sobe); h.lastChild.textContent = pc; h.setAttribute('aria-label', `Bateria ${pc}`);
+}
+// Ganhos que sobem perto da nave: raspão, itens.
+function brotar(t, cor, grande) { const b = el('b', { textContent: t, className: grande ? 'g' : '' }), x = $('brotos'); b.style.setProperty('--c', cor); while (x.children.length > 2) x.firstChild.remove(); b.style.top = x.children.length * 30 + 'px'; x.append(b); setTimeout(() => b.remove(), 1100); }
+/* ---------- Lume, a copiloto ---------- */
+const lumeTroca = () => E.lume === 'troca' || (E.lume === 'auto' && S.calmo);
+const botaoDica = d => (d.modo ? document.querySelector(`[data-voo=${d.modo}]`) : d.marcha ? $(d.marcha > 0 ? 'b-mais' : 'b-menos') : null);
+let dicaNa = null;
+function pintarLume() {
+  const d = S.lume.dica; if (d !== dicaNa) {
+    dicaNa = d; document.querySelectorAll('.pede').forEach(b => b.classList.remove('pede')); $('lume').hidden = !d || !!S.tut;
+    if (d) { const b = botaoDica(d); if (b) b.classList.add('pede'); $('lume').classList.toggle('urg', !!d.urg); $('lume').querySelector('b').textContent = d.txt; $('lume').querySelector('small').textContent = lumeTroca() && d.modo ? `Lume trocou para ${MODOS[d.modo].nome}.` : d.sub + (TOQUE || !b ? '' : ' Tecla E.'); }
+  }
+  if (!d) return; $('lume').lastElementChild.style.transform = `scaleX(${Math.max(0, 1 - d.t / P.lumeTempo).toFixed(3)})`; if (!S.tut && lumeTroca() && d.t > 1.4) aceitarDica();
+}
+function aceitarDica() { const d = S && S.lume.dica; if (!d || estado !== 'jogo' || conta > 0) return; if (d.modo) mudarModo(S, d.modo); else if (d.marcha) trocar(S, d.marcha); }
 let tAviso = 0;
 function avisar(t, sub = '', s = 2) { const a = $('aviso'); a.textContent = t; if (sub) a.append(el('small', { textContent: sub })); a.classList.add('on'); tAviso = s * P.avisoTempo; }
 const anunciar = () => { const t = S.trechos[S.trecho], x = TIPOS[t.tipo]; avisar(x.nome, x.aviso, 3.4); falar(`${x.nome}. ${x.aviso}`); };
 function comecar() {
   tut = null; const nv = naveDe(E.nave), n = { ...notasDe() }; vestir(nv, n);
-  S = criar({ rota: rotaAtual(), notas: n, modo: E.modo, semente: G.semente, laser: laserDe() }); S.roupa = [nv, n]; S.nome = nv.nome; S.t0 = 0; $('h-prog').textContent = ''; $('licao').hidden = true; $('jogo').classList.remove('lendo', 'parado', 'semlaser');
+  S = criar({ rota: rotaAtual(), notas: n, modo: E.modo, semente: G.semente, laser: laserDe() }); S.roupa = [nv, n]; S.nome = nv.nome; S.t0 = 0; $('h-prog').textContent = ''; $('licao').hidden = true; $('jogo').classList.remove('lendo', 'parado', 'semlaser', 'semmodos', 'sembat');
   T.cab.acender(); contar();
 }
 let acordado = null, lenta = 0;
@@ -178,14 +201,24 @@ function eventos() {
     case 'tiro': som.sfx(S.laser); break;
     case 'acertou': som.sfx(v.duro ? 'duro' : 'acertou'); T.estilhacar(v.th, S.r, S.s - v.d + 0.6, T.tiro, v.duro ? 5 : 12, 4, 0.4); break;
     case 'destruiu': som.sfx('destruiu'); T.estilhacar(v.th, S.r, S.s - v.d, T.corDe(v.tipo, v.alvo.id), P.ptcDestroi * (v.tipo === 'sentinela' || v.tipo === 'mina' ? 2 : 1), v.tipo === 'mina' ? 11 : 6, 1.1); if (S.tut) S.tut.abateu++; else if (v.pontos >= 200) avisar(`+${v.pontos}`, ALVOS[v.tipo] ? ALVOS[v.tipo].nome : '', 1.1); break;
+    case 'modo': som.sfx('sobe'); pintarModo(); T.estilhacar(S.th, S.r, 0.5, T.cor(MODOS[v.m].cor), 70, 4, 0.7); if (!S.tut) brotar('Modo ' + MODOS[v.m].nome, P[MODOS[v.m].cor]); break;
+    case 'dica': som.sfx(v.dica.urg ? 'quente' : 'tick'); if (!S.tut) falar(`${v.dica.txt}. ${v.dica.sub}`); break;
+    case 'item': {
+      const t = v.q.tipo, c = P[ITENS[t].cor]; som.sfx({ ion: 'cell', escama: 'level', prisma: 'anomalyAhead', nova: 'anomalyIn' }[t]); T.estilhacar(v.q.th, S.r, 0, T.cor(ITENS[t].cor), t === 'ion' ? 26 : 70, 4, 0.6);
+      if (t === 'prisma') { E.prismas++; guardar(); } brotar(t === 'ion' ? `+${P.ionCarga} bateria` : t === 'escama' ? '+1 escudo' : t === 'prisma' ? `Prisma! ${E.prismas} guardados` : 'Nova: energia livre!', c, t === 'nova'); if (t === 'escama') pintarHud(); break;
+    }
+    case 'apagao': som.sfx('fuelout'); marcador(); break;
+    case 'religou': som.sfx('ion'); break;
+    case 'novaFim': som.sfx('desce'); break;
+    case 'semcarga': som.sfx('denied'); avisar('Bateria vazia', 'Só a 1ª e a 2ª marcha até recarregar.', 1.6); break;
     case 'quente': som.sfx('quente'); avisar('Laser quente', 'Solte um instante para esfriar.', 1.4); break;
     case 'frio': break;
     case 'quebrou': som.sfx('quebrou'); T.quebrarEscudo(S); T.sacudir(1.35); if (!E.quieto) lenta = P.lenta; if (!S.tut) avisar('O escudo quebrou!', S.calmo ? 'Ele se refaz sozinho.' : 'A próxima batida pega no casco.', 1.8); pintarHud(); break;
     case 'passou': som.sfx('pass'); if (S.tut) S.tut.passou++; break;
-    case 'raspou': som.sfx('near'); if (S.tut) S.tut.passou++; break;
+    case 'raspou': som.sfx('near'); if (S.tut) S.tut.passou++; T.estilhacar(v.th, S.r + 0.3, S.s - v.d, T.cor('corGota'), v.fio ? 40 : 20, 6, 0.45); if (v.fio && !E.quieto) T.tremor = Math.max(T.tremor, 0.35); brotar(`${v.fio ? 'Por um fio!' : 'Raspão'}${v.combo > 1 ? ' ×' + v.combo : ''} +${v.pontos}`, v.fio ? '#ffe04a' : '#ffffff', v.fio || v.combo >= 3); break;
     case 'gota': som.sfx('cell'); break;
-    case 'escudo': som.sfx('ion'); avisar('Escudo recarregado', '', 1.4); pintarHud(); break;
-    case 'posto': som.sfx('level'); avisar('Posto de reparo', 'Casco consertado.', 2.4); pintarHud(); break;
+    case 'escudo': som.sfx('ion'); brotar('+1 escudo', P.corEscudo); pintarHud(); break;
+    case 'posto': som.sfx('level'); avisar('Posto de reparo', v.casco ? 'Casco consertado e bateria recarregada.' : 'Bateria recarregada.', 2.4); pintarHud(); break;
     case 'trecho': som.sfx('shortcut'); anunciar(); pintarHud(); break;
     case 'esbarrou': som.sfx('bump'); T.sacudir(); T.quebrarEscudo(S, P.ptcBatida); flash(true); pintarHud(); avisar(CARINHO[Math.max(0, S.batidas - 1) % 4], '', 1.8); break;
     case 'bateu': som.sfx('hit'); T.sacudir(); T.quebrarEscudo(S, P.ptcBatida); flash(true); if (S.tut) avisar('O escudo segurou.', '', 1.5); else if (S.escudo) avisar('O escudo segurou', '', 1.8); pintarHud(); break;
@@ -203,15 +236,17 @@ const LICOES = [
   { txt: 'Isto é um buraco de minhoca: um atalho entre duas estrelas. A nave voa sozinha para a frente.', fig: '<svg viewBox="0 0 110 74"><g fill="none" stroke="#3cf0b0" stroke-width="3"><ellipse cx="55" cy="37" rx="34" ry="33"/><ellipse cx="55" cy="37" rx="22" ry="21" opacity=".7"/><ellipse cx="55" cy="37" rx="12" ry="11" opacity=".45"/></g><circle cx="55" cy="37" r="5" fill="#fff"/></svg>' },
   { txt: 'Incline o celular para a direita.', bt: 'Segure a seta da direita.', pc: 'Segure a seta para a direita.', fig: CEL(20), ini: () => { S.tut.th0 = S.th; }, p: () => lado() / 0.9 },
   { txt: 'Muito bem! Agora incline para a esquerda.', bt: 'Muito bem! Agora a seta da esquerda.', pc: 'Muito bem! Agora a seta para a esquerda.', fig: CEL(-20), ini: () => { S.tut.th0 = S.th; }, p: () => -lado() / 0.9 },
-  { txt: 'Pegue 6 gotas douradas. Elas mostram o caminho e recarregam o escudo.', fig: '<svg viewBox="0 0 110 74"><g fill="#FFB030"><path d="M20 40l7-12 7 12-7 12zM48 32l8-13 8 13-8 13zM78 40l7-12 7 12-7 12z"/></g></svg>', ini: () => { S.colhidas = 0; const b = S.th; for (let i = 0; i < 160; i++) S.gotas.push({ d: S.s + 45 + i * 5.5, th: b + Math.sin(i * 0.12) * 1.1, on: true }); }, p: () => S.colhidas / 6 },
+  { txt: 'Pegue 6 centelhas douradas. Elas mostram o caminho.', fig: '<svg viewBox="0 0 110 74"><g fill="#FFB030"><path d="M20 40l7-12 7 12-7 12zM48 32l8-13 8 13-8 13zM78 40l7-12 7 12-7 12z"/></g></svg>', ini: () => { S.colhidas = 0; const b = S.th; for (let i = 0; i < 160; i++) S.gotas.push({ d: S.s + 45 + i * 5.5, th: b + Math.sin(i * 0.12) * 1.1, on: true }); }, p: () => S.colhidas / 6 },
   { txt: 'Parede à frente! Passe pelo caminho verde, duas vezes.', fig: '<svg viewBox="0 0 110 74"><path d="M35 57A29 29 0 1 1 75 57" fill="none" stroke="#ff5c84" stroke-width="9"/><path d="M39 61A29 29 0 0 0 71 61" fill="none" stroke="#5CF2B0" stroke-width="9"/></svg>', ini: () => { S.gotas.length = 0; S.ig = 0; S.tut.passou = 0; let c = S.th; for (let i = 0; i < 40; i++) { c += (i % 2 ? -1 : 1) * 0.8; const livre = 0.85; S.obs.push({ id: i, d: S.s + 85 + i * 75, forma: 'portao', tipo: 'calmo', c, livre, amp: 0, w: 1, f: 0, arcos: [{ c: Math.PI, h: Math.PI - livre }], sem: 0.4, bateu: false }); } }, p: () => S.tut.passou / 2 },
   { txt: 'Troque a marcha: seta para cima acelera, seta para baixo reduz. Rápido vale mais pontos.', pc: 'Marcha: W ou seta para cima acelera. S ou seta para baixo reduz. Rápido vale mais pontos.', fig: '<svg viewBox="0 0 110 74"><g stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 40l14-16 14 16" stroke="#2ff5a8"/><path d="M68 28l14 16 14-16" stroke="#35c9ff"/></g></svg>', ini: () => { S.obs.length = S.io; S.gotas.length = 0; S.ig = 0; S.tut.subiu = S.tut.desceu = 0; }, p: () => ((S.tut.subiu || 0) + (S.tut.desceu || 0)) / 2 },
   { txt: 'Segure o botão do laser e destrua 3 alvos.', pc: 'Segure a barra de espaço e destrua 3 alvos.', fig: '<svg viewBox="0 0 110 74"><path d="M10 37h44" stroke="#ff4fd8" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 9"/><path d="M80 14l18 10 4 20-16 16-20-6-6-20z" fill="#ffa95a"/></svg>', ini: () => { S.tut.abateu = 0; S.alvos.length = 0; S.ia = 0; const b = S.th, k = ['asteroide', 'capsula', 'mina', 'drone']; for (let i = 0; i < 60; i++) S.alvos.push({ id: i, tipo: k[i % 4], d: S.s + 90 + i * 45, h: 0.24, amp: 0, w: 1, f: 0, th: b + (i % 3 - 1) * 0.45, hp: 1, vivo: true, golpe: 0, sem: i / 60 }); }, p: () => (S.tut.abateu || 0) / 3 },
-  { txt: 'Você já sabe voar! Batida gasta o escudo. Sem escudo, gasta a vida. No modo nunca morre, a viagem não para.', fig: `<svg viewBox="0 0 110 74"><g transform="translate(14 18) scale(1.6)">${HEX('#1593bd')}</g><g transform="translate(58 18) scale(1.6)">${COR_('#ff4d78')}</g></svg>`, ini: () => { S.obs.length = S.io; S.alvos.length = 0; S.ia = 0; }, fim: true },
+  { txt: 'Laser, velocidade e escudo gastam bateria. Pegue 3 íons, os raios verdes, para recarregar.', fig: '<svg viewBox="0 0 110 74"><path d="M60 6L32 42h20l-6 26 32-38H58z" fill="#8dff2e"/></svg>', ini: () => { S.livre = false; S.voo = 'brisa'; S.energia = S.bat * 0.35; S.alvos.length = 0; S.ia = 0; S.pegos.ion = 0; const b = S.th; for (let i = 0; i < 80; i++) S.itens.push({ tipo: 'ion', d: S.s + 60 + i * 16, th: b + Math.sin(i * 0.35) * 0.8, on: true }); pintarModo(); }, p: () => S.pegos.ion / 3 },
+  { txt: 'A Lume, sua copiloto, avisa a hora de mudar de modo. Bateria baixa: toque no botão que está piscando.', pc: 'A Lume, sua copiloto, avisa a hora de mudar de modo. Bateria baixa: tecla 1, ou E para aceitar.', fig: '<svg viewBox="0 0 110 74"><circle cx="55" cy="40" r="26" fill="#fff3cf" stroke="#ffb030" stroke-width="4"/><path d="M55 13V4" stroke="#ffb030" stroke-width="4" stroke-linecap="round"/><rect x="35" y="29" width="40" height="20" rx="10" fill="#101a3c"/><g fill="#5cf2b0"><circle cx="46" cy="39" r="5"/><circle cx="64" cy="39" r="5"/></g></svg>', ini: () => { S.itens.length = 0; S.ii = 0; S.livre = true; S.voo = 'lanca'; S.energia = S.bat * 0.2; S.lume.t = 9; S.lume.espera = {}; pintarModo(); }, p: () => (S.voo === 'brisa' ? 1 : 0) },
+  { txt: 'Você já sabe voar! Batida gasta o escudo; sem escudo, gasta a vida. Passar raspando na parede vale pontos e bateria.', fig: `<svg viewBox="0 0 110 74"><g transform="translate(14 18) scale(1.6)">${HEX('#1593bd')}</g><g transform="translate(58 18) scale(1.6)">${COR_('#ff4d78')}</g></svg>`, ini: () => { S.obs.length = S.io; S.alvos.length = 0; S.ia = 0; }, fim: true },
 ];
 function comecarTutorial() {
   const n = { ...NAVES[0].n };
-  S = criar({ rota: { id: 'tut', trechos: [{ tipo: 'calmo', haz: 0, dur: 3600, nome: '', posto: false }] }, notas: n, laser: 'duplo' }); S.obs = []; S.gotas = []; S.alvos = []; S.roupa = [NAVES[0], n]; T.dono = null; S.f = { ...S.f, ajuda: 0 }; S.vida = 1e6; S.escudo = 3; S.tut = { i: -1, passou: 0, th0: 0, espera: 0 }; S.ev.length = 0;
+  S = criar({ rota: { id: 'tut', trechos: [{ tipo: 'calmo', haz: 0, dur: 3600, nome: '', posto: false }] }, notas: n, laser: 'duplo' }); S.obs = []; S.gotas = []; S.alvos = []; S.roupa = [NAVES[0], n]; T.dono = null; S.itens = []; S.livre = true; S.f = { ...S.f, ajuda: 0 }; S.vida = 1e6; S.escudo = 3; S.tut = { i: -1, passou: 0, th0: 0, espera: 0 }; S.ev.length = 0;
   contar(1); $('licao').hidden = false; licao(0);
 }
 // Escreve a lição no comando que a pessoa está usando e encolhe a letra até caber: o cartão nunca precisa rolar.
@@ -222,7 +257,7 @@ function textoLicao(voz) {
 const SETA = d => `<svg viewBox="0 0 110 74"><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M38 20L22 37l16 17" stroke="${d ? '#5a6a9c' : '#5CF2B0'}"/><path d="M72 20l16 17-16 17" stroke="${d ? '#5CF2B0' : '#5a6a9c'}"/></g></svg>`;
 function licao(i) {
   const L = LICOES[i]; S.tut.i = i; S.tut.espera = 0; if (L.ini) L.ini();
-  document.querySelector('.medidor').hidden = !L.p; $('b-seguir').hidden = !!L.p; $('b-seguir').textContent = L.fim ? 'Escolher a rota' : 'Continuar'; $('b-pular').hidden = !!L.fim; $('jogo').classList.toggle('lendo', i < 5 || !L.p); $('jogo').classList.toggle('parado', !L.p); $('jogo').classList.toggle('semlaser', i === 5); textoLicao(true);
+  document.querySelector('.medidor').hidden = !L.p; $('b-seguir').hidden = !!L.p; $('b-seguir').textContent = L.fim ? 'Escolher a rota' : 'Continuar'; $('b-pular').hidden = !!L.fim; $('jogo').classList.toggle('lendo', i < 5 || !L.p); $('jogo').classList.toggle('parado', !L.p); $('jogo').classList.toggle('semlaser', i === 5); $('jogo').classList.toggle('semmodos', i < 8); $('jogo').classList.toggle('sembat', i < 7); textoLicao(true);
 }
 $('b-seguir').onclick = () => { som.sfx('ui'); if (LICOES[S.tut.i].fim) { E.tut = true; guardar(); tut = null; S = null; som.stopRun(); ir(PARTE === 'tunel' ? 'pronto' : 'rota'); } else licao(S.tut.i + 1); };
 $('b-pular').onclick = () => { tut = null; S = null; som.stopRun(); ir('inicio'); };
@@ -238,7 +273,7 @@ function telaFim() {
   const bt = (t, f, cls = '') => el('button', { type: 'button', textContent: t, className: cls, onclick: f });
   if (!ok) {
     const t = S.trechos[S.trecho];
-    c.append(el('h2', { textContent: 'A nave precisa de reparo' }), el('p', { textContent: `Foi no trecho ${S.trecho + 1} de ${S.trechos.length}: ${TIPOS[t.tipo].nome.toLowerCase()}. ${{ mare: 'A maré puxa para o lado: incline contra ela, devagar.', nebulosa: 'Na névoa, siga as gotas douradas.', detritos: 'Olhe o segundo obstáculo, não só o primeiro.', atalho: 'No atalho tudo vem rápido: incline cedo.', calmo: 'Siga as gotas douradas.' }[t.tipo]}` }),
+    c.append(el('h2', { textContent: 'A nave precisa de reparo' }), el('p', { textContent: `Foi no trecho ${S.trecho + 1} de ${S.trechos.length}: ${TIPOS[t.tipo].nome.toLowerCase()}. ${{ mare: 'A maré puxa para o lado: incline contra ela, devagar.', nebulosa: 'Na névoa, siga as centelhas douradas.', detritos: 'Olhe o segundo obstáculo, não só o primeiro.', atalho: 'No atalho tudo vem rápido: incline cedo.', calmo: 'Siga as centelhas douradas.' }[t.tipo]}` }),
       bt('Tentar de novo deste trecho', () => { retomar(S); inc.calibrar(); som.startRun(E.rota); contar(); }, 'ir grande'), bt('Continuar em "nunca morre"', () => { E.modo = 'calmo'; aplicar(); S.calmo = true; S.modo = 'calmo'; S.refaz = 0; S.obs.forEach(o => { o.bateu = false; }); retomar(S); inc.calibrar(); contar(); }));
     if (PARTE === 'jogo') c.append(bt('Trocar de nave', () => { S = null; ir('nave'); })); c.append(bt('Sair', () => { S = null; ir('inicio'); }, 'voltar')); falar('A nave precisa de reparo. Quer tentar de novo?'); return;
   }
@@ -246,7 +281,8 @@ function telaFim() {
   const lin = (...t) => el('div', {}, ...t.map((x, i) => el(i ? 'span' : 'b', { textContent: x })));
   const licaoFim = !soma ? (E.rota === 'curta' ? 'Travessia limpa na rota mais perigosa!' : 'Travessia limpa. Que tal uma rota mais curta?') : E.rota === 'curta' ? `A rota curta economizou tempo e cobrou ${soma} ${soma === 1 ? 'batida' : 'batidas'}.` : notasDe().giro <= 2 ? 'Uma nave com mais rapidez desviaria com mais folga.' : `O trecho mais difícil foi ${TIPOS[S.trechos[pior].tipo].nome.toLowerCase()}.`;
   c.append(el('h2', { textContent: `Você chegou a ${S.trechos[S.trechos.length - 1].nome}!` }), st, el('p', { className: 'pontos', textContent: `${S.pontos.toLocaleString('pt-BR')} pontos` }),
-    el('div', { className: 'comp' }, lin('', 'Você escolheu', 'Aconteceu'), lin('Rota', `${r.nome}, ${quanto(rotaAtual(), notasDe())}`, `${num(real)} min de voo`), lin('Perigo', perigo(rotaAtual())[0], `${soma} ${soma === 1 ? 'batida' : 'batidas'}${S.retomadas ? `, ${S.retomadas} ${S.retomadas === 1 ? 'retomada' : 'retomadas'}` : ''}`), lin('Nave', S.nome, `${S.abatidos} ${S.abatidos === 1 ? 'alvo destruído' : 'alvos destruídos'}, ${S.colhidas} gotas`)));
+    el('div', { className: 'comp' }, lin('', 'Você escolheu', 'Aconteceu'), lin('Rota', `${r.nome}, ${quanto(rotaAtual(), notasDe())}`, `${num(real)} min de voo`), lin('Perigo', perigo(rotaAtual())[0], `${soma} ${soma === 1 ? 'batida' : 'batidas'}${S.retomadas ? `, ${S.retomadas} ${S.retomadas === 1 ? 'retomada' : 'retomadas'}` : ''}`), lin('Nave', S.nome, `${S.abatidos} ${S.abatidos === 1 ? 'alvo destruído' : 'alvos destruídos'}, ${S.colhidas} centelhas`),
+      lin('Bateria', `Mais tempo em ${MODOS[Object.entries(S.tempoModo).sort((a, b) => b[1] - a[1])[0][0]].nome}`, `sobrou ${S.sobra}%, +${S.bonusBat} pontos`), lin('Ousadia', S.melhorCombo > 1 ? `Sequência de ${S.melhorCombo}` : 'Passar raspando', `${S.raspadas} ${S.raspadas === 1 ? 'raspão' : 'raspões'}`), lin('Prismas', `${E.prismas} guardados`, `${S.pegos.prisma} nesta viagem`)));
   const m = Math.max(1, ...S.porTrecho.map(x => x.batidas)), bat = el('div', { className: 'bat' }); S.porTrecho.forEach((x, i) => { const b = el('i'); b.style.setProperty('--c', TIPOS[S.trechos[i].tipo].cor); b.style.height = x.batidas / m * 42 + 'px'; bat.append(el('span', {}, String(x.batidas), b)); });
   c.append(el('p', { className: 'mini', textContent: 'Batidas em cada trecho' }), bat, el('p', { textContent: licaoFim }), bt('Voar de novo', () => { inc.calibrar(); comecar(); som.startRun(E.rota); }, 'ir grande'));
   if (PARTE === 'jogo') { const par = el('div', { className: 'par' }, bt('Trocar de nave', () => { S = null; ir('nave'); }), bt('Trocar de rota', () => { S = null; ir('rota'); })); c.append(par); } else c.append(bt('Sair', () => { S = null; ir('inicio'); }, 'voltar'));
@@ -257,6 +293,7 @@ function telaFim() {
 const AJ = [
   ...(TOQUE ? [['controle', 'Como mover a nave', [['inclinar', 'Inclinando'], ['botoes', 'Com botões']], 'Se a inclinação não responder, os botões aparecem sozinhos.']] : []),
   ['faixa', 'Quanto inclinar', [['leve', 'Pouco'], ['normal', 'Médio'], ['ampla', 'Muito']], 'Escolha "Pouco" se mexer os braços cansa.'],
+  ['lume', 'Lume, a copiloto', [['auto', 'Automático'], ['avisa', 'Só avisa'], ['troca', 'Troca sozinha']], 'No automático ela troca o modo sozinha no nunca morre e só avisa na aventura.'],
   ['guia', 'Caminho verde', [['auto', 'Automático'], ['sim', 'Sempre'], ['nao', 'Nunca']], 'No automático ele aparece no modo nunca morre e no tutorial.'],
   ['textura', 'Textura do túnel', TEXTURAS, 'No computador, a tecla T troca durante o voo.'],
   ['cabine', 'Câmera', [[false, 'Atrás da nave'], [true, 'De dentro da nave']], 'No computador, a tecla C troca durante o voo.'],
@@ -282,7 +319,7 @@ $('b-copiar').onclick = async () => { const t = 'Meus ajustes no Túneis Siderai
 let oficina = null, ofDe = 'inicio', prova = null, tProva = 0; const PV = { trecho: 'detritos', nave: 'prumo', laser: true };
 function novaProva() {
   const nv = naveDe(PV.nave), n = { ...(nv.id === 'custom' ? E.custom : nv.n) }, tr = { tipo: PV.trecho, haz: 0.6, dur: 90, posto: false, nome: '' }, m = prova ? prova.marcha : 0;
-  prova = criar({ rota: { id: 'prova', rapido: true, trechos: [tr, tr, tr] }, notas: n, semente: 'prova', laser: nv.id === 'custom' ? E.laserCustom : nv.laser }); if (m) prova.marcha = Math.min(m, P.marchas); vestir(nv, n); T.dono = prova;
+  const voo = prova ? prova.voo : 'brisa'; prova = criar({ rota: { id: 'prova', rapido: true, trechos: [tr, tr, tr] }, notas: n, semente: 'prova', laser: nv.id === 'custom' ? E.laserCustom : nv.laser }); if (m) prova.marcha = Math.min(m, P.marchas); vestir(nv, n); T.dono = prova; prova.voo = voo;
 }
 const VISUAL = /^(cor|fundo|matiz|satura|parede|filetes|aneis|obst_|ptc|lenta|tremor|cab|riscos|balancoNave|chama|cam|fov|curvas|nevoa|escalaNave|grau|zona|suave|botao|tut|aviso|contagem|ver|vol|ritmo|vibra|m[1-6]$)/;
 function abrirOficina(o) {
@@ -329,6 +366,9 @@ $('b-mais').addEventListener('pointerdown', e => { e.preventDefault(); mudar(1);
 addEventListener('keydown', e => {
   if (estado !== 'jogo') return; const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); if (!e.repeat) { apertos.add('tecla'); fogo(); } } else if (k === 'w' || k === 'arrowup') { e.preventDefault(); if (!e.repeat) mudar(1); } else if (k === 's' || k === 'arrowdown') { e.preventDefault(); if (!e.repeat) mudar(-1); } else if (k === 't' && !e.repeat) { trocarTextura(); avisar('Túnel: ' + TEXTURAS.find(x => x[0] === E.textura)[1], '', 1.2); } else if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey) trocarCamera();
 });
+document.querySelectorAll('[data-voo]').forEach(b => { b.setAttribute('aria-label', `Modo ${MODOS[b.dataset.voo].nome}: ${MODOS[b.dataset.voo].diz}`); b.addEventListener('pointerdown', e => { e.preventDefault(); if (estado === 'jogo' && S && conta <= 0) mudarModo(S, b.dataset.voo); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
+$('lume').addEventListener('pointerdown', e => { e.preventDefault(); aceitarDica(); });
+addEventListener('keydown', e => { if (estado !== 'jogo' || e.repeat || !S || conta > 0) return; const m = Object.keys(MODOS)[Number(e.key) - 1]; if (m) mudarModo(S, m); else if (e.key === 'e' || e.key === 'E') aceitarDica(); });
 addEventListener('keyup', e => { if (e.key === ' ') { if (estado === 'jogo') e.preventDefault(); if (apertos.delete('tecla')) fogo(); } }); addEventListener('blur', () => soltar());
 addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input, textarea, select')) return; if (e.key === 'Escape' || e.key === 'p') { if (estado === 'jogo') pausar(); else if (estado === 'pausa') $('b-voltar').click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausar(); som.pause(); } else if (estado !== 'pausa') som.resume(); });
@@ -346,7 +386,7 @@ function quadro(dt) {
       setas(); inc.ler(dt); $('nivel').firstChild.style.transform = `translateX(${(inc.x * 60).toFixed(1)}px)`;
       if (conta > 0) { conta -= dt; const s = Math.ceil(conta), c = $('conta'); if (s !== ultimoSeg) { ultimoSeg = s; c.hidden = s <= 0; c.textContent = s; som.sfx(s > 0 ? 'tick' : 'go'); if (s <= 0) { if (centrar) { centrar = false; inc.calibrar(); } if (!som.running) som.startRun(E.rota); if (!S.t && !S.tut) anunciar(); } } }
       else { acum = Math.min(acum + dt, 0.12); while (acum >= PASSO) { passo(S, PASSO, inc); acum -= PASSO; } eventos(); if (S.tut) passoTutorial(dt); else { const t = S.trechos[S.trecho], p = $('h-prog').children; for (let i = 0; i < p.length; i++) p[i].style.setProperty('--p', i < S.trecho ? '100%' : i > S.trecho ? '0%' : Math.min(100, (S.s - t.d0) / (t.d1 - t.d0) * 100).toFixed(1) + '%'); } { const pt = S.pontos.toLocaleString('pt-BR'); if ($('h-pontos').textContent !== pt) $('h-pontos').textContent = pt; } som.update(S.v * 1.6, 1, S.calmo ? 1 : (S.escudo + S.vida) / (S.f.escudo + S.f.vida)); }
-      som.feixe(!!S.feixe && conta <= 0); $('h-calor').setAttribute('stroke-dasharray', `${(S.calor * 276.5).toFixed(0)} 277`); $('b-laser').classList.toggle('quente', S.quente); if (S.tut) $('h-pontos').textContent = '';
+      pintarBateria(); pintarLume(); som.feixe(!!S.feixe && conta <= 0); $('h-calor').setAttribute('stroke-dasharray', `${(S.calor * 276.5).toFixed(0)} 277`); $('b-laser').classList.toggle('quente', S.quente); if (S.tut) $('h-pontos').textContent = '';
       if (tAviso > 0 && (tAviso -= dt) <= 0) $('aviso').classList.remove('on');
       if (tremeu > 0 && (tremeu -= dt) <= 0) $('jogo').classList.remove('batida');
     }

@@ -55,6 +55,7 @@
     <div id="nave-laser" class="laser-esc"></div>
     <div id="notas"></div>
     <p id="nave-dica" class="dica"></p>
+    <p id="nave-prismas" class="mini"></p>
     <footer><button type="button" class="voltar" data-ir="rota">Voltar</button><button type="button" class="ir" id="b-nave">Usar esta nave</button></footer>
   </div>
 </section>
@@ -75,16 +76,18 @@
   <div id="arrasto"></div>
   <div class="hud">
     <div class="barras"><div id="h-escudo" role="img"></div><div id="h-vida" role="img"></div></div>
-    <div class="trilha"><p id="h-trecho"></p><div id="h-prog"></div></div>
+    <div class="trilha"><p id="h-trecho"></p><div id="h-prog"></div><div id="h-bat" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2L5 13.500h5.500L9.500 22 19 9.500h-6z" fill="currentColor"/></svg><div class="tubo"><i></i></div><b></b></div></div>
     <button type="button" id="b-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.500z" fill="currentColor"/></svg></button>
   </div>
   <div id="conta" hidden></div>
   <div id="aviso" role="status" aria-live="polite"></div>
+  <button type="button" id="lume" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#fff3cf" stroke="#ffb030" stroke-width="3"/><path d="M24 9V3" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/><rect x="11" y="19" width="26" height="13" rx="6.500" fill="#101a3c"/><g class="olhos" fill="#5cf2b0"><circle cx="18.500" cy="25.500" r="3.200"/><circle cx="29.500" cy="25.500" r="3.200"/></g></svg><span><b></b><small></small></span><i></i></button>
+  <div id="brotos" aria-hidden="true"></div>
   <div id="licao" hidden><div id="licao-fig"></div><p id="licao-txt"></p><div class="medidor"><i></i></div><div class="par"><button type="button" class="voltar" id="b-pular" aria-label="Sair do tutorial">Sair</button><button type="button" class="ir" id="b-seguir">Continuar</button></div></div>
   <p id="h-pontos" aria-hidden="true"></p>
   <div id="c-mover" class="canto esq"><button type="button" id="b-esq" aria-label="Mover para a esquerda"><svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="b-dir" aria-label="Mover para a direita"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="c-marcha" class="canto esq"><button type="button" id="b-mais" aria-label="Subir a marcha"><svg viewBox="0 0 24 24"><path d="M4 16l8-9 8 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="h-marcha" role="img"></div><button type="button" id="b-menos" aria-label="Reduzir a marcha"><svg viewBox="0 0 24 24"><path d="M4 8l8 9 8-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div id="c-laser" class="canto dir"><button type="button" id="b-laser" aria-label="Laser"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="h-calor" cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="0 277" transform="rotate(-90 50 50)"/><path d="M50 22v34M36 40l14-18 14 18M50 66v12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div id="c-laser" class="canto dir"><div id="c-modos" role="group" aria-label="Modo de voo"><button type="button" data-voo="brisa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 10 4 20 4c0 10-5 16-13 14M4 20c3-6 6-8 10-10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Brisa</span></button><button type="button" data-voo="abrigo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg><span>Abrigo</span></button><button type="button" data-voo="lanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L18 6M20 4l-8 2 6 6zM5 14l5 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lança</span></button></div><button type="button" id="b-laser" aria-label="Laser"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="h-calor" cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="0 277" transform="rotate(-90 50 50)"/><path d="M50 22v34M36 40l14-18 14 18M50 66v12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="nivel" aria-hidden="true"><i></i></div>
   <p id="fps" hidden></p>
 </section>

@@ -4,6 +4,7 @@ import { rngFrom } from './galaxia.js';
 import { RITMO, TUNEL, fisica } from './dados.js';
 import { P } from './parametros.js';
 import { ALVOS, atirar, atualizarAlvos } from './laser.js';
+import { espalhar, iniciarEnergia, passoEnergia, passoLume, pegarItens, pontosModo, raspar } from './energia.js';
 
 export const volta = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
 const mix = (a, b, k) => a + (b - a) * k;
@@ -25,10 +26,11 @@ export function criar({ rota, notas, modo = 'aventura', semente = 'ALPHA-7', las
   const S = {
     f, modo, calmo, t: 0, s: 0, v: f.vel, trecho: 0, obs: [], gotas: [], trechos: [], ev: [],
     th: 0, om: 0, r: TUNEL.R * TUNEL.voo, x: 0, y: -TUNEL.R * TUNEL.voo,
-    escudo: f.escudo, vida: f.vida, carga: 0, invul: 0, lento: 0, batidas: 0, colhidas: 0, raspadas: 0, retomadas: 0, porTrecho: [], fim: null, io: 0, ig: 0, ia: 0,
+    escudo: f.escudo, vida: f.vida, invul: 0, lento: 0, batidas: 0, colhidas: 0, raspadas: 0, retomadas: 0, porTrecho: [], fim: null, io: 0, ig: 0, ia: 0,
     laser, alvos: [], tiros: [], calor: 0, quente: false, recarga: 0, feixe: null, abatidos: 0, quebras: 0,
     marcha: Math.min(P.marchaIni, P.marchas), troca: 0, pontos: 0, refaz: 0,
   };
+  iniciarEnergia(S, notas);
   let d = 0, c = 0, ultimaForma = '';
   rota.trechos.forEach((tr, i) => {
     const v = f.vel * vel(tr.tipo), L = tr.dur * P.velBase * vel(tr.tipo) * (rota.rapido ? 1 : RITMO[rota.id] || 1); // a nave veloz chega antes: o comprimento não muda
@@ -61,7 +63,7 @@ export function criar({ rota, notas, modo = 'aventura', semente = 'ALPHA-7', las
     d += L;
   });
   S.total = d;
-  // Gotas de antimatéria: marcam o caminho livre e recarregam o escudo.
+  // Centelhas: marcam o caminho livre e valem pontos.
   for (let i = 1; i < S.obs.length; i++) {
     const a = S.obs[i - 1], b = S.obs[i];
     if (rnd() > (calmo ? Math.max(P.gotaChance, P.gotaChance ? 0.9 : 0) : P.gotaChance)) continue;
@@ -75,6 +77,7 @@ export function criar({ rota, notas, modo = 'aventura', semente = 'ALPHA-7', las
     const h = A.h * P.tamAlvos, amp = A.amp, dir = Math.sign(b.c - a.c) || 1, folga = Math.asin(Math.min(1, TUNEL.raioNave / S.r));
     S.alvos.push({ id: S.alvos.length, tipo, d: dd, h, amp, w, f: fase, th: guia(S, dd) - dir * (h + folga + amp + 0.42), hp: P[A.hp], vivo: true, golpe: 0, sem: ra() });
   }
+  espalhar(S, rngFrom(semente + '~' + rota.id + '~itens'));
   S.v = S.trechos[0].v * marchaVel(S);
   return S;
 }
@@ -82,10 +85,10 @@ export function criar({ rota, notas, modo = 'aventura', semente = 'ALPHA-7', las
 // Marcha: multiplica a velocidade do trecho. Trocar devolve true se mudou.
 export const marchaVel = S => P['m' + S.marcha] || 1;
 export function trocar(S, d) {
-  const m = Math.max(1, Math.min(P.marchas, S.marcha + d)); if (m === S.marcha || S.troca > 0 || S.fim) return false;
+  const m = Math.max(1, Math.min(P.marchas, S.marcha + d)); if (S.apagao && m > 2) { S.ev.push({ e: 'semcarga' }); return false; } if (m === S.marcha || S.troca > 0 || S.fim) return false;
   S.marcha = m; S.troca = P.trocaTempo; S.ev.push({ e: 'marcha', d }); return true;
 }
-export const vale = (S, p) => Math.round(p * Math.max(0.1, 1 + (marchaVel(S) - 1) * P.marchaPontos));
+export const vale = (S, p) => Math.round(p * Math.max(0.1, 1 + (marchaVel(S) - 1) * P.marchaPontos) * pontosModo(S));
 
 export const giroObs = (o, t) => o.c + o.amp * Math.sin(o.w * t + o.f);
 export function bate(o, th, r, t, raio = TUNEL.raioNave) {
@@ -123,32 +126,33 @@ export function passo(S, dt, inc) {
   S.om += (alvo - S.om) * k; S.th += S.om * dt;
   S.r = R * TUNEL.voo; S.x = Math.sin(S.th) * S.r; S.y = -Math.cos(S.th) * S.r;
   S.s += S.v * dt;
+  passoEnergia(S, dt); passoLume(S, dt); pegarItens(S);
   atirar(S, dt, !!inc.fogo); atualizarAlvos(S, bater); if (S.fim) return;
 
   while (S.io < S.obs.length && S.obs[S.io].d <= S.s) {
     const o = S.obs[S.io++];
     if (bate(o, S.th, S.r, S.t)) { if (S.invul <= 0) bater(S, o); if (S.fim) return; }
-    else { const perto = bate(o, S.th, S.r, S.t, TUNEL.raioNave * 2.1); if (perto) S.raspadas++; S.pontos += vale(S, perto ? P.ptRaspou : P.ptPassou); S.ev.push({ e: perto ? 'raspou' : 'passou', o }); }
+    else if (bate(o, S.th, S.r, S.t, TUNEL.raioNave + P.rasFolga)) raspar(S, bate(o, S.th, S.r, S.t, TUNEL.raioNave + P.rasFolga * 0.4), S.th, o.d);
+    else { S.pontos += vale(S, P.ptPassou); S.ev.push({ e: 'passou', o }); }
   }
   while (S.ig < S.gotas.length && S.gotas[S.ig].d <= S.s) {
     const q = S.gotas[S.ig++], dx = Math.sin(q.th) * R * TUNEL.voo - S.x, dy = -Math.cos(q.th) * R * TUNEL.voo - S.y;
     if (Math.hypot(dx, dy) < (S.calmo ? P.gotaRaioCalmo : P.gotaRaio)) {
       q.on = false; S.colhidas++; S.pontos += vale(S, P.ptGota); S.ev.push({ e: 'gota', q });
-      if (S.escudo < f.escudo && ++S.carga >= P.gotaEscudo) { S.carga = 0; S.escudo++; S.ev.push({ e: 'escudo' }); }
     }
   }
   if (S.s >= T.d1) {
     S.pontos += P.ptTrecho;
-    if (T.posto && S.vida < f.vida) { S.vida++; S.ev.push({ e: 'posto' }); }
-    if (S.trecho === S.trechos.length - 1) { S.fim = 'chegou'; S.ev.push({ e: 'fim' }); return; }
-    S.trecho++; S.escudo = Math.min(f.escudo, S.escudo + 1); S.ev.push({ e: 'trecho', i: S.trecho });
+    if (T.posto) { S.energia = Math.min(S.bat, S.energia + P.postoCarga); S.apagao = false; const c = S.vida < f.vida; if (c) S.vida++; S.ev.push({ e: 'posto', casco: c }); }
+    if (S.trecho === S.trechos.length - 1) { S.sobra = Math.round(S.energia / S.bat * 100); S.bonusBat = S.sobra * P.ptBateria; S.pontos += S.bonusBat; S.fim = 'chegou'; S.ev.push({ e: 'fim' }); return; }
+    S.trecho++; S.ev.push({ e: 'trecho', i: S.trecho });
   }
 }
 export function bater(S, o) {
-  S.batidas++; S.porTrecho[S.trecho].batidas++; S.invul = P.invul; S.lento = S.calmo ? 1.2 : 0.8; o.bateu = true; S.refaz = 0;
+  S.batidas++; S.porTrecho[S.trecho].batidas++; S.invul = P.invul; S.lento = S.calmo ? 1.2 : 0.8; o.bateu = true; S.refaz = 0; S.sossego = 0; S.combo = 0; S.comboT = 0;
   if (P.marchaCai && S.marcha > 1) S.marcha--;
   if (S.escudo > 0) {
-    S.escudo--; S.carga = 0; S.ev.push({ e: S.calmo ? 'esbarrou' : 'bateu', o });
+    S.escudo--; S.ev.push({ e: S.calmo ? 'esbarrou' : 'bateu', o });
     if (!S.escudo) { S.quebras++; S.ev.push({ e: 'quebrou' }); } // o último escudo se foi: hora dos cacos
     return;
   }
@@ -159,10 +163,11 @@ export function bater(S, o) {
 // Tentar de novo: volta ao começo do trecho com a nave inteira.
 export function retomar(S) {
   const T = S.trechos[S.trecho], f = S.f;
-  Object.assign(S, { s: T.d0, v: T.v, marcha: Math.min(P.marchaIni, P.marchas), calor: 0, quente: false, tiros: [], feixe: null, vida: f.vida, escudo: f.escudo, carga: 0, invul: 2, lento: 0, om: 0, fim: null, retomadas: S.retomadas + 1 });
+  Object.assign(S, { s: T.d0, v: T.v, marcha: Math.min(P.marchaIni, P.marchas), calor: 0, quente: false, tiros: [], feixe: null, vida: f.vida, escudo: f.escudo, invul: 2, lento: 0, energia: Math.max(S.energia, S.bat * 0.6), apagao: false, nova: 0, refazE: 0, combo: 0, comboT: 0, om: 0, fim: null, retomadas: S.retomadas + 1 });
   S.io = S.obs.findIndex(o => o.d > S.s); if (S.io < 0) S.io = S.obs.length;
   S.ig = S.gotas.findIndex(q => q.d > S.s); if (S.ig < 0) S.ig = S.gotas.length;
   S.ia = S.alvos.findIndex(q => q.d > S.s); if (S.ia < 0) S.ia = S.alvos.length;
+  S.ii = S.itens.findIndex(q => q.d > S.s); if (S.ii < 0) S.ii = S.itens.length;
   S.th = guia(S, S.s);
 }
 export function estrelas(S) {

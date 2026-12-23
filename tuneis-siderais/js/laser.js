@@ -2,6 +2,7 @@
 import { P } from './parametros.js';
 import { TUNEL } from './dados.js';
 import { giroObs, vale, volta } from './travessia.js';
+import { danoModo, gastoLaser, raspar } from './energia.js';
 
 // h: meia largura em radianos; amp: quanto anda de lado. fq/hp/pt apontam para a tabela de parâmetros.
 export const ALVOS = {
@@ -46,17 +47,17 @@ const CANO = { rajada: ['raj', [0]], duplo: ['dup', [-0.09, 0.09]], teleguiado: 
 export function atirar(S, dt, fogo) {
   S.recarga = Math.max(0, S.recarga - dt); S.feixe = null;
   if (P.laserAuto && !fogo) { const x = primeiro(S, S.th, S.s, S.s + P.alcance * 0.8); fogo = !!x && (!!x.q || quebra(x.o)); }
-  const pode = fogo && !S.quente && !S.fim;
+  const pode = fogo && !S.quente && !S.fim && !S.apagao, forca = danoModo(S);
   if (S.laser === 'feixe') {
     if (pode) {
-      const x = primeiro(S, S.th, S.s, S.s + P.alcance); S.feixe = { d: x ? x.d : S.s + P.alcance, th: S.th, bate: !!x }; S.calor += P.feiCalor * dt;
-      if (x) ferir(S, x, P.feiDano * dt, S.th);
+      const x = primeiro(S, S.th, S.s, S.s + P.alcance); S.feixe = { d: x ? x.d : S.s + P.alcance, th: S.th, bate: !!x }; S.calor += P.feiCalor * dt; gastoLaser(S, P.feiCalor * dt);
+      if (x) ferir(S, x, P.feiDano * forca * dt, S.th);
     }
   } else {
     const [k, canos] = CANO[S.laser];
     if (pode && S.recarga <= 0) {
-      S.recarga = 1 / P[k + 'Cad']; S.calor += P[k + 'Calor']; S.ev.push({ e: 'tiro' });
-      for (const c of canos) S.tiros.push({ d: S.s + 1, d0: S.s, th: S.th + (S.laser === 'leque' ? c * P.leqAbre : c), v: P[k + 'Vel'], dano: P[k + 'Dano'], tipo: S.laser });
+      S.recarga = 1 / P[k + 'Cad']; S.calor += P[k + 'Calor']; gastoLaser(S, P[k + 'Calor']); S.ev.push({ e: 'tiro' });
+      for (const c of canos) S.tiros.push({ d: S.s + 1, d0: S.s, th: S.th + (S.laser === 'leque' ? c * P.leqAbre : c), v: P[k + 'Vel'], dano: P[k + 'Dano'] * forca, tipo: S.laser });
     }
   }
   if (P.semCalor) { S.calor = 0; S.quente = false; }
@@ -75,7 +76,8 @@ export function atirar(S, dt, fogo) {
 export function atualizarAlvos(S, bater) {
   const folga = S.r <= TUNEL.raioNave ? Math.PI : Math.asin(TUNEL.raioNave / S.r);
   while (S.ia < S.alvos.length && S.alvos[S.ia].d <= S.s) {
-    const q = S.alvos[S.ia++]; if (!q.vivo || Math.abs(volta(S.th - anguloAlvo(q, S.t))) > q.h + folga) continue;
+    const q = S.alvos[S.ia++]; if (!q.vivo) continue; const longe = Math.abs(volta(S.th - anguloAlvo(q, S.t))) - q.h - folga;
+    if (longe > 0) { if (q.tipo !== 'capsula' && longe < P.rasFolga / S.r) raspar(S, longe < P.rasFolga * 0.4 / S.r, S.th, q.d); continue; }
     if (q.tipo === 'capsula') { q.vivo = false; some(S, q, P.ptCapsula, 'capsula', anguloAlvo(q, S.t)); premio(S); }
     else if (S.invul <= 0) { q.vivo = false; S.ev.push({ e: 'destruiu', tipo: q.tipo, d: q.d, th: anguloAlvo(q, S.t), pontos: 0, alvo: q }); bater(S, q); if (S.fim) return; }
   }
