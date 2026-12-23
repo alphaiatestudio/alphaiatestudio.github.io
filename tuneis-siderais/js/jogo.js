@@ -18,7 +18,7 @@ const svg = (vb, inner) => { const d = document.createElement('div'); d.innerHTM
 const num = v => v.toFixed(1).replace('.', ',').replace(',0', '');
 
 /* ---------- escolhas guardadas neste aparelho ---------- */
-const E = { modo: 'aventura', rapido: false, faixa: 'normal', guia: 'auto', cabine: false, textura: 'placas', quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, letras: false, voz: false, som: true, fps: false, rota: 'media', semente: 'ALPHA-7', nave: 'prumo', custom: { ...NAVES[4].n }, laserCustom: 'leque', tut: false };
+const E = { modo: 'aventura', rapido: false, faixa: 'normal', guia: 'auto', controle: 'inclinar', cabine: false, textura: 'placas', quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, letras: false, voz: false, som: true, fps: false, rota: 'media', semente: 'ALPHA-7', nave: 'prumo', custom: { ...NAVES[4].n }, laserCustom: 'leque', tut: false };
 lembrar(); sincronizar();
 try { const g = JSON.parse(localStorage.getItem('ws_07') || '{}'); for (const k in g) if (k in E && typeof g[k] === typeof E[k]) E[k] = g[k]; } catch (e) { /* sem memória: começa do zero */ }
 const guardar = () => { try { localStorage.setItem('ws_07', JSON.stringify(E)); } catch (e) { /* idem */ } };
@@ -37,8 +37,14 @@ let G = null, mapa = null, palco = null, S = null, estado = 'inicio', demo = nul
 const som = new GameAudio(), inc = new Inclinacao($('arrasto')), T = new Tunel($('cv-tunel'));
 const rotaAtual = () => (E.rapido ? encurtar(G.rotas[E.rota]) : G.rotas[E.rota]);
 
+const TOQUE = matchMedia('(pointer: coarse)').matches; let comSetas = null, preparado = false, centrar = false;
+// Os botões de seta aparecem sempre que a inclinação não estiver respondendo: a nave nunca fica sem comando.
+function setas() { const v = TOQUE && !inc.temSensor(); if (v === comSetas) return; comSetas = v; $('jogo').classList.toggle('setas', v); if (!v) mover(null); if (S && S.tut && S.tut.i >= 0) textoLicao(); }
+function mover(id, d) { if (id === null) dedos.clear(); else if (d) dedos.set(id, d); else dedos.delete(id); inc.dir = Math.sign([...dedos.values()].reduce((a, b) => a + b, 0)); $('b-esq').classList.toggle('on', [...dedos.values()].includes(-1)); $('b-dir').classList.toggle('on', [...dedos.values()].includes(1)); }
+const dedos = new Map();
 function aplicar() {
   const h = document.documentElement.classList; h.toggle('letras', E.letras); h.toggle('quieto', E.quieto);
+  inc.usarSensor = E.controle !== 'botoes'; $('b-mover').textContent = E.controle === 'botoes' ? 'Mover: botões' : 'Mover: inclinando'; $('b-centro').hidden = !TOQUE || E.controle === 'botoes'; $('b-mover').hidden = !TOQUE; setas();
   T.calmo = E.quieto; if (!TEXTURAS.some(x => x[0] === E.textura)) E.textura = 'placas'; T.cabine = E.cabine; T.texturizar(E.textura); $('jogo').classList.toggle('cabine', E.cabine); $('b-tex').textContent = 'Túnel: ' + TEXTURAS.find(x => x[0] === E.textura)[1]; $('b-cam').textContent = E.cabine ? 'Câmera: dentro' : 'Câmera: atrás'; $('pv-textura').value = E.textura; inc.faixa = E.faixa; som.setMuted(!E.som); som.setVolume(P.volGeral); { const r = document.documentElement.style; r.setProperty('--tut', P.tutOpaco); r.setProperty('--av', P.avisoOpaco); r.setProperty('--bt', P.botaoTam); r.setProperty('--bo', P.botaoOpaco); $('jogo').classList.toggle('trocado', P.ladosTrocados); $('nivel').style.display = P.verNivel ? '' : 'none'; $('h-pontos').style.display = P.verPontos ? '' : 'none'; }
   $('fps').hidden = !E.fps; if (mapa) mapa.calmo = E.quieto; if (palco) palco.calmo = E.quieto;
   document.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === E.modo)); $('k-rapido').checked = E.rapido;
@@ -123,20 +129,22 @@ function enquadrar() {
 /* ---------- 3. posição do celular ---------- */
 function telaPronto(msg) {
   $('pronto-plano').textContent = tut === 'antes' ? 'Tutorial' : `Rota ${G.rotas[E.rota].nome.toLowerCase()} com a nave ${naveDe(E.nave).nome}, ${quanto(rotaAtual(), notasDe())}. Modo ${E.modo === 'calmo' ? 'nunca morre' : 'aventura'}.`;
+  $('pronto-tit').textContent = TOQUE ? 'Como você quer mover a nave?' : 'Pronto para voar?'; $('pronto-txt').textContent = TOQUE ? 'Inclinando, o celular vira um volante. Se ele pedir permissão, toque em Permitir.' : 'Use as setas para os lados, ou as teclas A e D.'; $('b-pronto').firstChild.textContent = TOQUE ? 'Inclinando' : 'Começar'; $('b-botoes').hidden = !TOQUE; $('pronto').classList.toggle('pc', !TOQUE);
   $('pronto-aviso').hidden = !msg; $('pronto-aviso').textContent = msg || '';
-  falar('Segure o celular do jeito mais confortável. Essa posição vira o centro. Quando estiver pronto, toque no botão.');
+  falar(TOQUE ? 'Como você quer mover a nave? Inclinando o celular ou com botões.' : 'Pronto para voar?');
 }
-let semSensorAvisado = false;
-$('b-pronto').onclick = async () => {
-  som.unlock(); const b = $('b-pronto'); b.disabled = true;
-  const celular = matchMedia('(pointer: coarse)').matches;
+async function preparar(controle) {
+  som.unlock(); E.controle = controle; aplicar(); const bs = [$('b-pronto'), $('b-botoes')]; bs.forEach(b => { b.disabled = true; });
+  // O pedido do sensor vem antes de tudo: o iPhone só mostra a pergunta dentro do toque.
+  const sensor = TOQUE && controle === 'botoes' ? false : inc.ligar();
   try { sessionStorage.setItem('ws_volta', JSON.stringify({ tut: tut === 'antes' })); } catch (e) { /* sem memória */ }
-  if (celular && !window.WS.app) { try { const o = screen.orientation; await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await o.lock(o.type); } catch (e) { /* o navegador pode não deixar travar a tela */ } }
-  const ok = await inc.ligar(); b.disabled = false;
+  if (TOQUE && !window.WS.app) { try { const o = screen.orientation; await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await o.lock(o.type); } catch (e) { /* o navegador pode não deixar travar a tela */ } }
+  const ok = await sensor; bs.forEach(b => { b.disabled = false; });
   try { sessionStorage.removeItem('ws_volta'); } catch (e) { /* idem */ }
-  if (celular && !ok && !semSensorAvisado) { semSensorAvisado = true; telaPronto('Este navegador não liberou o sensor de inclinação. Se abriu o jogo dentro de outro aplicativo, abra o link direto no Chrome do celular. Se tocar de novo, você joga arrastando o dedo.'); return; }
-  inc.calibrar(); if (tut === 'antes') comecarTutorial(); else comecar();
-};
+  inc.calibrar(); preparado = true; setas(); if (tut === 'antes') comecarTutorial(); else comecar();
+  if (TOQUE && !ok && controle === 'inclinar') avisar('Este aparelho não liberou a inclinação', 'Use as setas da tela para mover a nave.', 4);
+}
+$('b-pronto').onclick = () => preparar('inclinar'); $('b-botoes').onclick = () => preparar('botoes');
 
 /* ---------- túnel ---------- */
 const HEX = c => `<path d="M12 1.500l9 5.200v10.600l-9 5.200-9-5.200V6.700z" fill="${c}" stroke="#eaf8ff" stroke-width="1.6"/>`, COR_ = c => `<path d="M12 21S2.500 14.500 2.500 8.300A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 14.500 12 21 12 21z" fill="${c}" stroke="#ffe9ef" stroke-width="1.6"/>`;
@@ -156,7 +164,7 @@ function avisar(t, sub = '', s = 2) { const a = $('aviso'); a.textContent = t; i
 const anunciar = () => { const t = S.trechos[S.trecho], x = TIPOS[t.tipo]; avisar(x.nome, x.aviso, 3.4); falar(`${x.nome}. ${x.aviso}`); };
 function comecar() {
   tut = null; const nv = naveDe(E.nave), n = { ...notasDe() }; vestir(nv, n);
-  S = criar({ rota: rotaAtual(), notas: n, modo: E.modo, semente: G.semente, laser: laserDe() }); S.roupa = [nv, n]; S.nome = nv.nome; S.t0 = 0; $('h-prog').textContent = ''; $('licao').hidden = true; $('jogo').classList.remove('lendo');
+  S = criar({ rota: rotaAtual(), notas: n, modo: E.modo, semente: G.semente, laser: laserDe() }); S.roupa = [nv, n]; S.nome = nv.nome; S.t0 = 0; $('h-prog').textContent = ''; $('licao').hidden = true; $('jogo').classList.remove('lendo', 'parado', 'semlaser');
   T.cab.acender(); contar();
 }
 let acordado = null, lenta = 0;
@@ -193,8 +201,8 @@ const CEL = a => `<svg viewBox="0 0 110 74"><g transform="rotate(${a} 55 37)"><r
 const lado = () => S.th - S.tut.th0;
 const LICOES = [
   { txt: 'Isto é um buraco de minhoca: um atalho entre duas estrelas. A nave voa sozinha para a frente.', fig: '<svg viewBox="0 0 110 74"><g fill="none" stroke="#3cf0b0" stroke-width="3"><ellipse cx="55" cy="37" rx="34" ry="33"/><ellipse cx="55" cy="37" rx="22" ry="21" opacity=".7"/><ellipse cx="55" cy="37" rx="12" ry="11" opacity=".45"/></g><circle cx="55" cy="37" r="5" fill="#fff"/></svg>' },
-  { txt: 'Incline o celular para a direita.', pc: 'Segure a seta para a direita.', fig: CEL(20), ini: () => { S.tut.th0 = S.th; }, p: () => lado() / 0.9 },
-  { txt: 'Muito bem! Agora incline para a esquerda.', pc: 'Muito bem! Agora a seta para a esquerda.', fig: CEL(-20), ini: () => { S.tut.th0 = S.th; }, p: () => -lado() / 0.9 },
+  { txt: 'Incline o celular para a direita.', bt: 'Segure a seta da direita.', pc: 'Segure a seta para a direita.', fig: CEL(20), ini: () => { S.tut.th0 = S.th; }, p: () => lado() / 0.9 },
+  { txt: 'Muito bem! Agora incline para a esquerda.', bt: 'Muito bem! Agora a seta da esquerda.', pc: 'Muito bem! Agora a seta para a esquerda.', fig: CEL(-20), ini: () => { S.tut.th0 = S.th; }, p: () => -lado() / 0.9 },
   { txt: 'Pegue 6 gotas douradas. Elas mostram o caminho e recarregam o escudo.', fig: '<svg viewBox="0 0 110 74"><g fill="#FFB030"><path d="M20 40l7-12 7 12-7 12zM48 32l8-13 8 13-8 13zM78 40l7-12 7 12-7 12z"/></g></svg>', ini: () => { S.colhidas = 0; const b = S.th; for (let i = 0; i < 160; i++) S.gotas.push({ d: S.s + 45 + i * 5.5, th: b + Math.sin(i * 0.12) * 1.1, on: true }); }, p: () => S.colhidas / 6 },
   { txt: 'Parede à frente! Passe pelo caminho verde, duas vezes.', fig: '<svg viewBox="0 0 110 74"><path d="M35 57A29 29 0 1 1 75 57" fill="none" stroke="#ff5c84" stroke-width="9"/><path d="M39 61A29 29 0 0 0 71 61" fill="none" stroke="#5CF2B0" stroke-width="9"/></svg>', ini: () => { S.gotas.length = 0; S.ig = 0; S.tut.passou = 0; let c = S.th; for (let i = 0; i < 40; i++) { c += (i % 2 ? -1 : 1) * 0.8; const livre = 0.85; S.obs.push({ id: i, d: S.s + 85 + i * 75, forma: 'portao', tipo: 'calmo', c, livre, amp: 0, w: 1, f: 0, arcos: [{ c: Math.PI, h: Math.PI - livre }], sem: 0.4, bateu: false }); } }, p: () => S.tut.passou / 2 },
   { txt: 'Troque a marcha: seta para cima acelera, seta para baixo reduz. Rápido vale mais pontos.', pc: 'Marcha: W ou seta para cima acelera. S ou seta para baixo reduz. Rápido vale mais pontos.', fig: '<svg viewBox="0 0 110 74"><g stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 40l14-16 14 16" stroke="#2ff5a8"/><path d="M68 28l14 16 14-16" stroke="#35c9ff"/></g></svg>', ini: () => { S.obs.length = S.io; S.gotas.length = 0; S.ig = 0; S.tut.subiu = S.tut.desceu = 0; }, p: () => ((S.tut.subiu || 0) + (S.tut.desceu || 0)) / 2 },
@@ -206,10 +214,15 @@ function comecarTutorial() {
   S = criar({ rota: { id: 'tut', trechos: [{ tipo: 'calmo', haz: 0, dur: 3600, nome: '', posto: false }] }, notas: n, laser: 'duplo' }); S.obs = []; S.gotas = []; S.alvos = []; S.roupa = [NAVES[0], n]; T.dono = null; S.f = { ...S.f, ajuda: 0 }; S.vida = 1e6; S.escudo = 3; S.tut = { i: -1, passou: 0, th0: 0, espera: 0 }; S.ev.length = 0;
   contar(1); $('licao').hidden = false; licao(0);
 }
+// Escreve a lição no comando que a pessoa está usando e encolhe a letra até caber: o cartão nunca precisa rolar.
+function textoLicao(voz) {
+  const L = LICOES[S.tut.i], t = comSetas && L.bt ? L.bt : L.pc && !TOQUE && !inc.temSensor() ? L.pc : L.txt, p = $('licao-txt'), c = $('licao'); p.textContent = t; $('licao-fig').innerHTML = comSetas && L.bt ? SETA(S.tut.i === 1) : L.fig; if (voz) falar(t);
+  $('licao-fig').style.display = ''; p.style.fontSize = ''; const cabe = () => c.scrollHeight <= c.clientHeight + 1; if (!cabe()) $('licao-fig').style.display = 'none'; for (let k = parseFloat(getComputedStyle(p).fontSize); !cabe() && k > 12; k -= 1) p.style.fontSize = k + 'px';
+}
+const SETA = d => `<svg viewBox="0 0 110 74"><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M38 20L22 37l16 17" stroke="${d ? '#5a6a9c' : '#5CF2B0'}"/><path d="M72 20l16 17-16 17" stroke="${d ? '#5CF2B0' : '#5a6a9c'}"/></g></svg>`;
 function licao(i) {
   const L = LICOES[i]; S.tut.i = i; S.tut.espera = 0; if (L.ini) L.ini();
-  const t = L.pc && !inc.temSensor() && !matchMedia('(pointer: coarse)').matches ? L.pc : L.txt; $('licao-fig').innerHTML = L.fig; $('licao-txt').textContent = t; falar(t);
-  document.querySelector('.medidor').hidden = !L.p; $('b-seguir').hidden = !!L.p; $('b-seguir').textContent = L.fim ? 'Escolher a rota' : 'Continuar'; $('b-pular').hidden = !!L.fim; $('jogo').classList.toggle('lendo', i < 5 || !L.p); $('licao').scrollTop = 0;
+  document.querySelector('.medidor').hidden = !L.p; $('b-seguir').hidden = !!L.p; $('b-seguir').textContent = L.fim ? 'Escolher a rota' : 'Continuar'; $('b-pular').hidden = !!L.fim; $('jogo').classList.toggle('lendo', i < 5 || !L.p); $('jogo').classList.toggle('parado', !L.p); $('jogo').classList.toggle('semlaser', i === 5); textoLicao(true);
 }
 $('b-seguir').onclick = () => { som.sfx('ui'); if (LICOES[S.tut.i].fim) { E.tut = true; guardar(); tut = null; S = null; som.stopRun(); ir(PARTE === 'tunel' ? 'pronto' : 'rota'); } else licao(S.tut.i + 1); };
 $('b-pular').onclick = () => { tut = null; S = null; som.stopRun(); ir('inicio'); };
@@ -242,6 +255,7 @@ function telaFim() {
 
 /* ---------- ajustes ---------- */
 const AJ = [
+  ...(TOQUE ? [['controle', 'Como mover a nave', [['inclinar', 'Inclinando'], ['botoes', 'Com botões']], 'Se a inclinação não responder, os botões aparecem sozinhos.']] : []),
   ['faixa', 'Quanto inclinar', [['leve', 'Pouco'], ['normal', 'Médio'], ['ampla', 'Muito']], 'Escolha "Pouco" se mexer os braços cansa.'],
   ['guia', 'Caminho verde', [['auto', 'Automático'], ['sim', 'Sempre'], ['nao', 'Nunca']], 'No automático ele aparece no modo nunca morre e no tutorial.'],
   ['textura', 'Textura do túnel', TEXTURAS, 'No computador, a tecla T troca durante o voo.'],
@@ -255,10 +269,11 @@ const AJ = [
 let deOnde = 'inicio';
 function telaAjustes() {
   const b = $('lista-aj'); b.textContent = '';
-  for (const [k, t, op, ex] of AJ) { const d = el('div'); for (const [v, n] of op) { const x = el('button', { type: 'button', textContent: n, onclick: () => { E[k] = v; aplicar(); telaAjustes(); } }); x.setAttribute('aria-pressed', E[k] === v); d.append(x); } const a = el('div', { className: 'aj' }, el('b', { textContent: t }), d); if (ex) a.append(el('small', { textContent: ex })); b.append(a); }
+  for (const [k, t, op, ex] of AJ) { const d = el('div'); for (const [v, n] of op) { const x = el('button', { type: 'button', textContent: n, onclick: () => { E[k] = v; aplicar(); telaAjustes(); if (k === 'controle' && v === 'inclinar') inc.ligar().then(() => { inc.calibrar(); setas(); }); } }); x.setAttribute('aria-pressed', E[k] === v); d.append(x); } const a = el('div', { className: 'aj' }, el('b', { textContent: t }), d); if (ex) a.append(el('small', { textContent: ex })); b.append(a); }
 }
 const abrirAjustes = o => { deOnde = o; ir('ajustes'); telaAjustes(); };
 const trocarTextura = () => { E.textura = TEXTURAS[(TEXTURAS.findIndex(x => x[0] === E.textura) + 1) % TEXTURAS.length][0]; som.sfx('ui'); aplicar(); }, trocarCamera = () => { E.cabine = !E.cabine; if (E.cabine) T.cab.acender(); som.sfx('ui'); aplicar(); };
+$('b-mover').onclick = async () => { E.controle = E.controle === 'botoes' ? 'inclinar' : 'botoes'; som.sfx('ui'); aplicar(); if (E.controle === 'inclinar') { await inc.ligar(); inc.calibrar(); setas(); } };
 $('b-tex').onclick = trocarTextura; $('b-cam').onclick = trocarCamera; $('pv-textura').replaceChildren(...TEXTURAS.map(([v, t]) => el('option', { value: v, textContent: t }))); $('pv-textura').onchange = e => { E.textura = e.target.value; aplicar(); };
 $('b-aj').onclick = () => abrirAjustes('inicio'); $('b-aj2').onclick = () => abrirAjustes('pausa'); $('b-fecha-aj').onclick = () => ir(deOnde);
 $('b-copiar').onclick = async () => { const t = 'Meus ajustes no Túneis Siderais: ' + AJ.map(([k, n, op]) => `${n}: ${op.find(o => o[0] === E[k])[1]}`).join('; ') + `. Modo: ${E.modo === 'calmo' ? 'nunca morre' : 'aventura'}. Última rota: ${E.rota}, nave: ${naveDe(E.nave).nome}.`; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { /* sem permissão */ } $('b-copiar').textContent = ok ? 'Copiado. Cole na conversa.' : t; };
@@ -298,14 +313,18 @@ $('b-tut').onclick = () => { som.unlock(); tut = 'antes'; ir('pronto'); };
 $('b-galaxia').onclick = e => { e.target.disabled = true; e.target.textContent = 'Sorteando'; setTimeout(() => { E.semente = 'G' + ((Math.random() * 1e6) | 0); G = novaGalaxia(E.semente); guardar(); e.target.disabled = false; e.target.textContent = 'Outra galáxia'; telaRota(); }, 30); };
 const seguir = (url, tag) => { const a = el('a', { href: url + tag, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('b-rota').onclick = () => { som.sfx('ui'); if (PARTE === 'rotas') seguir(LINKS.hangar, etiqueta(false)); else ir('nave'); };
-$('b-nave').onclick = () => { som.sfx('ui'); if (PARTE === 'hangar') seguir(LINKS.tunel, etiqueta(true)); else ir('pronto'); };
+$('b-nave').onclick = () => { som.sfx('ui'); if (PARTE === 'hangar') seguir(LINKS.tunel, etiqueta(true)); else if (preparado) { inc.calibrar(); centrar = true; comecar(); } else ir('pronto'); };
 function pausar() { if (estado !== 'jogo' || !S || S.fim) return; som.pause(); ir('pausa'); }
 $('b-pausa').onclick = pausar; $('b-voltar').onclick = () => { som.resume(); contar(2); }; $('b-centro').onclick = () => { inc.calibrar(); som.resume(); contar(2); }; $('b-sair').onclick = () => { som.resume(); som.stopRun(); S = null; ir('inicio'); };
 // Laser e marcha: teclado e botões grandes. O laser vale enquanto estiver apertado.
 let apertos = new Set(); const fogo = () => { inc.fogo = apertos.size > 0; $('b-laser').classList.toggle('on', inc.fogo); };
-function soltar() { apertos.clear(); fogo(); som.feixe(false); }
+function soltar() { mover(null); apertos.clear(); fogo(); som.feixe(false); }
 const mudar = d => { if (estado === 'jogo' && S && conta <= 0) trocar(S, d); };
 $('b-laser').addEventListener('pointerdown', e => { e.preventDefault(); apertos.add(e.pointerId); fogo(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (apertos.delete(e.pointerId)) fogo(); }); $('b-laser').addEventListener('contextmenu', e => e.preventDefault());
+for (const [id, d] of [['b-esq', -1], ['b-dir', 1]]) { $(id).addEventListener('pointerdown', e => { e.preventDefault(); mover(e.pointerId, d); }); $(id).addEventListener('contextmenu', e => e.preventDefault()); }
+// O dedo pode escorregar de uma seta para a outra sem levantar.
+addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; const a = $('b-esq').getBoundingClientRect(), b = $('b-dir').getBoundingClientRect(), d = e.clientX < (a.right + b.left) / 2 ? -1 : 1; if (dedos.get(e.pointerId) !== d) mover(e.pointerId, d); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (dedos.has(e.pointerId)) mover(e.pointerId, 0); });
 $('b-mais').addEventListener('pointerdown', e => { e.preventDefault(); mudar(1); }); $('b-menos').addEventListener('pointerdown', e => { e.preventDefault(); mudar(-1); });
 addEventListener('keydown', e => {
   if (estado !== 'jogo') return; const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); if (!e.repeat) { apertos.add('tecla'); fogo(); } } else if (k === 'w' || k === 'arrowup') { e.preventDefault(); if (!e.repeat) mudar(1); } else if (k === 's' || k === 'arrowdown') { e.preventDefault(); if (!e.repeat) mudar(-1); } else if (k === 't' && !e.repeat) { trocarTextura(); avisar('Túnel: ' + TEXTURAS.find(x => x[0] === E.textura)[1], '', 1.2); } else if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey) trocarCamera();
@@ -324,8 +343,8 @@ function quadro(dt) {
   if (estado === 'oficina') { quadroProva(dt); T.quadro(prova, dt, { guia: E.guia !== 'nao' }); return; }
   if ((estado === 'jogo' || estado === 'pausa' || estado === 'fim' || (estado === 'ajustes' && deOnde === 'pausa')) && S) {
     if (estado === 'jogo') {
-      inc.ler(dt); $('nivel').firstChild.style.transform = `translateX(${(inc.x * 60).toFixed(1)}px)`;
-      if (conta > 0) { conta -= dt; const s = Math.ceil(conta), c = $('conta'); if (s !== ultimoSeg) { ultimoSeg = s; c.hidden = s <= 0; c.textContent = s; som.sfx(s > 0 ? 'tick' : 'go'); if (s <= 0) { if (!som.running) som.startRun(E.rota); if (!S.t && !S.tut) anunciar(); } } }
+      setas(); inc.ler(dt); $('nivel').firstChild.style.transform = `translateX(${(inc.x * 60).toFixed(1)}px)`;
+      if (conta > 0) { conta -= dt; const s = Math.ceil(conta), c = $('conta'); if (s !== ultimoSeg) { ultimoSeg = s; c.hidden = s <= 0; c.textContent = s; som.sfx(s > 0 ? 'tick' : 'go'); if (s <= 0) { if (centrar) { centrar = false; inc.calibrar(); } if (!som.running) som.startRun(E.rota); if (!S.t && !S.tut) anunciar(); } } }
       else { acum = Math.min(acum + dt, 0.12); while (acum >= PASSO) { passo(S, PASSO, inc); acum -= PASSO; } eventos(); if (S.tut) passoTutorial(dt); else { const t = S.trechos[S.trecho], p = $('h-prog').children; for (let i = 0; i < p.length; i++) p[i].style.setProperty('--p', i < S.trecho ? '100%' : i > S.trecho ? '0%' : Math.min(100, (S.s - t.d0) / (t.d1 - t.d0) * 100).toFixed(1) + '%'); } { const pt = S.pontos.toLocaleString('pt-BR'); if ($('h-pontos').textContent !== pt) $('h-pontos').textContent = pt; } som.update(S.v * 1.6, 1, S.calmo ? 1 : (S.escudo + S.vida) / (S.f.escudo + S.f.vida)); }
       som.feixe(!!S.feixe && conta <= 0); $('h-calor').setAttribute('stroke-dasharray', `${(S.calor * 276.5).toFixed(0)} 277`); $('b-laser').classList.toggle('quente', S.quente); if (S.tut) $('h-pontos').textContent = '';
       if (tAviso > 0 && (tAviso -= dt) <= 0) $('aviso').classList.remove('on');
@@ -349,6 +368,6 @@ if (PARTE === 'rotas') document.querySelector('#rota .voltar').hidden = true;
 if (PARTE === 'hangar') document.querySelector('#nave .voltar').hidden = true;
 if (PARTE === 'rotas') $('b-rota').textContent = 'Levar ao hangar'; if (PARTE === 'hangar') $('b-nave').textContent = 'Levar ao túnel';
 let volta = null; try { volta = JSON.parse(sessionStorage.getItem('ws_volta')); sessionStorage.removeItem('ws_volta'); } catch (e) { /* sem memória */ }
-if (volta && PARTE !== 'rotas' && PARTE !== 'hangar') { tut = volta.tut ? 'antes' : null; ir('pronto'); telaPronto('Sensor liberado. Toque em "Estou pronto" para voar.'); } else ir({ rotas: 'rota', hangar: 'nave' }[PARTE] || 'inicio');
+if (volta && PARTE !== 'rotas' && PARTE !== 'hangar') { tut = volta.tut ? 'antes' : null; ir('pronto'); telaPronto('Sensor liberado. Toque em "Inclinando" para voar.'); } else ir({ rotas: 'rota', hangar: 'nave' }[PARTE] || 'inicio');
 if (!window.WS.teste) requestAnimationFrame(t => { ant = t; laco(t); });
 window.__ws = { E, inc, T, ir, quadro, comecar, comecarTutorial, licao, telaFim, aplicar, get S() { return S; }, set conta(v) { conta = v; }, get G() { return G; }, get mapa() { return mapa; }, get palco() { return palco; }, get estado() { return estado; }, get prova() { return prova; }, abrirOficina, novaProva, P, soltar };

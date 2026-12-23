@@ -1,7 +1,7 @@
 // Dados do jogo: naves, notas de 1 a 5 e o que cada nota faz. Mudar um número aqui muda a travessia.
 import { P, TIPOS_LASER } from './parametros.js';
 import { TIPOS } from './galaxia.js';
-export const VERSAO = 'alpha 0.7 · protótipo 5';
+export const VERSAO = 'alpha 0.7 · protótipo 6';
 export const NOTAS = [
   { id: 'escudo', nome: 'Escudo', diz: 'Quantas batidas o escudo segura.' },
   { id: 'vida', nome: 'Vida', diz: 'Quantas batidas o casco aguenta sem escudo.' },

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../snakes-neon/img/icone.svg" type="image/svg+xml">
 <title>Túneis Siderais · Alphaiate Studio</title>
-<meta name="description" content="Escolha a rota, escolha a nave e atravesse um buraco de minhoca inclinando o celular. Versão de testes de um jogo do Alphaiate Studio.">
+<meta name="description" content="Escolha a rota, escolha a nave e atravesse um buraco de minhoca, inclinando o celular ou com botões. Versão de testes de um jogo do Alphaiate Studio.">
 <meta property="og:site_name" content="Alphaiate Studio">
 <meta property="og:title" content="Alphaiate Studio apresenta Túneis Siderais">
-<meta property="og:description" content="Escolha a rota, escolha a nave e atravesse um buraco de minhoca inclinando o celular. Versão de testes de um jogo do Alphaiate Studio.">
+<meta property="og:description" content="Escolha a rota, escolha a nave e atravesse um buraco de minhoca, inclinando o celular ou com botões. Versão de testes de um jogo do Alphaiate Studio.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alphaiatestudio.github.io/tuneis-siderais/">
 <meta property="og:image" content="https://alphaiatestudio.github.io/tuneis-siderais/compartilhar.jpg">
@@ -24,14 +24,14 @@
   <div class="capa">
     <p class="marca-est"><a href="../">Alphaiate Studio</a></p>
     <h1>Túneis Siderais</h1>
-    <p class="lema">Escolha a rota. Escolha a nave. Atravesse o túnel inclinando o celular.</p>
+    <p class="lema">Escolha a rota. Escolha a nave. Atravesse o túnel inclinando o celular ou com botões.</p>
     <fieldset class="modos"><legend>Como você quer viajar?</legend>
       <button type="button" data-modo="aventura"><b>Aventura</b><span>O casco pode quebrar. Você tenta de novo do mesmo trecho.</span></button>
       <button type="button" data-modo="calmo"><b>Nunca morre</b><span>Batida não interrompe. A viagem sempre chega ao fim.</span></button>
     </fieldset>
-    <button type="button" class="ir grande" id="b-jogar">Jogar</button>
-    <div class="par tres"><button type="button" id="b-tut">Tutorial</button><button type="button" id="b-aj">Ajustes</button><button type="button" id="b-of">Oficina</button></div>
     <label class="chave"><input type="checkbox" id="k-rapido"><span>Viagem de teste, com 1 minuto e meio</span></label>
+    <div class="acoes"><button type="button" class="ir grande" id="b-jogar">Jogar</button>
+    <div class="par tres"><button type="button" id="b-tut">Tutorial</button><button type="button" id="b-aj">Ajustes</button><button type="button" id="b-of">Oficina</button></div></div>
     <p class="mini" id="versao"></p>
   </div>
 </section>
@@ -62,11 +62,11 @@
 <section class="tela" id="pronto" hidden>
   <div class="caixa">
     <svg class="celular" viewBox="0 0 200 130" aria-hidden="true"><path d="M30 100A78 78 0 0 1 170 100" fill="none" stroke="#5CF2B0" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><g class="balanca"><rect x="50" y="36" width="100" height="56" rx="9" fill="#101a3c" stroke="#f2f5ff" stroke-width="4"/><path d="M100 48l13 28-13-7-13 7z" fill="#FFB030"/></g></svg>
-    <h2>Segure o celular do jeito mais confortável</h2>
-    <p>Essa posição vira o centro. Depois é só inclinar para os lados, como um volante.</p>
+    <h2 id="pronto-tit"></h2>
+    <p id="pronto-txt"></p>
     <p id="pronto-aviso" class="dica" hidden></p>
+    <div class="par escolha"><button type="button" class="ir grande" id="b-pronto"><span></span></button><button type="button" class="ir grande" id="b-botoes">Com botões</button></div>
     <p id="pronto-plano" class="mini"></p>
-    <button type="button" class="ir grande" id="b-pronto">Estou pronto</button>
     <button type="button" class="voltar" data-ir="nave">Voltar</button>
   </div>
 </section>
@@ -82,6 +82,7 @@
   <div id="aviso" role="status" aria-live="polite"></div>
   <div id="licao" hidden><div id="licao-fig"></div><p id="licao-txt"></p><div class="medidor"><i></i></div><div class="par"><button type="button" class="voltar" id="b-pular" aria-label="Sair do tutorial">Sair</button><button type="button" class="ir" id="b-seguir">Continuar</button></div></div>
   <p id="h-pontos" aria-hidden="true"></p>
+  <div id="c-mover" class="canto esq"><button type="button" id="b-esq" aria-label="Mover para a esquerda"><svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="b-dir" aria-label="Mover para a direita"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="c-marcha" class="canto esq"><button type="button" id="b-mais" aria-label="Subir a marcha"><svg viewBox="0 0 24 24"><path d="M4 16l8-9 8 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="h-marcha" role="img"></div><button type="button" id="b-menos" aria-label="Reduzir a marcha"><svg viewBox="0 0 24 24"><path d="M4 8l8 9 8-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="c-laser" class="canto dir"><button type="button" id="b-laser" aria-label="Laser"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="h-calor" cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="0 277" transform="rotate(-90 50 50)"/><path d="M50 22v34M36 40l14-18 14 18M50 66v12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="nivel" aria-hidden="true"><i></i></div>
@@ -91,9 +92,9 @@
 <section class="tela veu" id="pausa" hidden><div class="caixa">
   <h2>Pausa</h2>
   <button type="button" class="ir grande" id="b-voltar">Continuar</button>
-  <button type="button" id="b-centro">Continuar com nova posição do celular</button>
-  <div class="par"><button type="button" id="b-tex"></button><button type="button" id="b-cam"></button></div>
-  <div class="par"><button type="button" id="b-aj2">Ajustes</button><button type="button" id="b-of2">Oficina</button></div><button type="button" class="voltar" id="b-sair">Sair da viagem</button>
+  <div class="par dupla"><button type="button" id="b-mover"></button><button type="button" id="b-centro" aria-label="Continuar com nova posição do celular">Nova posição</button></div>
+  <div class="par quatro"><button type="button" id="b-tex"></button><button type="button" id="b-cam"></button><button type="button" id="b-aj2">Ajustes</button><button type="button" id="b-of2">Oficina</button></div>
+  <button type="button" class="voltar" id="b-sair">Sair da viagem</button>
 </div></section>
 
 <section class="tela veu" id="fim" hidden><div class="caixa larga" id="fim-corpo"></div></section>
