@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arsenal de Engenharia de Produção v 0.4</title>
+<title>Arsenal de Engenharia de Produção v 0.5</title>
 <meta name="claude:search" content="Mapa mental interativo com 248 métodos e ferramentas de Engenharia de Produção para consultoria em empresas, em 13 temas que irradiam do centro, organizados pelas áreas da ABEPRO e por currículos de universidades federais. Cada ficha traz o que é, quando usar, softwares, entrega ao cliente e cuidados. Há combinações por tipo de empresa e lista para copiar. Também: lean, PCP, logística, qualidade, custos, ergonomia, pesquisa operacional.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
@@ -100,9 +100,9 @@ dl{margin:14px 0 0;display:grid;gap:12px}dt{font-weight:600;color:var(--hot);fon
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="top">
-<h1>Arsenal de Engenharia de Produção <small class="ver">v 0.4</small></h1>
+<h1>Arsenal de Engenharia de Produção <small class="ver">v 0.5</small></h1>
 <p>248 métodos e ferramentas em 13 temas para prestar consultoria. Escolha o tipo de empresa, veja quando usar cada método, com quais softwares, o que entregar ao cliente e que perguntas fazer.</p>
-<p class="rv" id="rv">Encontrou um erro? Abra uma ficha e toque na bandeira <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h10l-2.5 3.5L15 10H5"/></svg> ao lado do campo. <span id="rvp"></span></p>
+<p class="rv" id="rv">Viu um erro, algo faltando ou algo a melhorar? Abra uma ficha e toque na bandeira <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h10l-2.5 3.5L15 10H5"/></svg> ao lado do campo. <span id="rvp"></span></p>
 <div class="bar">
 <input id="q" type="search" placeholder="Buscar método ou software" aria-label="Buscar método ou software">
 <select id="f-et" aria-label="Etapa"><option value="">Todas as etapas</option><option value="V">Vender e preparar</option><option value="D">Diagnosticar</option><option value="P">Projetar</option><option value="I">Implantar</option><option value="C">Controlar</option></select>
@@ -533,35 +533,39 @@ function curves(){const f=$('fx'),s=f.querySelector(':scope>svg');if(!s)return;c
 $('fx').onclick=e=>{const t=e.target.closest('[data-t]'),b=e.target.closest('[data-b]');if(t)open(T[t.dataset.t]);else if(b)go(+b.dataset.b)};
 
 /* revisão pelos leitores */
-const ENVIO='https://script.google.com/macros/s/AKfycbw1nG3_BTzE2lT4do2z9C7m05ewuSoVyPDQ3JRon9e0pKpJfESHllNzoZZ32wwH5Xtc/exec',VERSAO='0.4',PERFIS=['Aluno de EP','Engenheiro de Produção (graduado ou pós)','Professor','Outra área'];
+const ENVIO='https://script.google.com/macros/s/AKfycbw1nG3_BTzE2lT4do2z9C7m05ewuSoVyPDQ3JRon9e0pKpJfESHllNzoZZ32wwH5Xtc/exec',VERSAO='0.5';
+// perfil na tela -> nome que o script antigo da planilha aceita. O tipo também vai no começo do texto. Assim o envio funciona com o script antigo e com o novo, que separa tudo.
+const PERFIS={'Estudante de Engenharia de Produção':'Aluno de EP','Engenheiro de Produção':'Engenheiro de Produção (graduado ou pós)','Professor de Engenharia de Produção':'Professor','Outros':'Outra área'};
+const TIPOS=['Melhoria','Incompletude (falta definição)','Erro (definição errada)','Erro ortográfico','Outros comentários'];
 const BAND='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h10l-2.5 3.5L15 10H5"/></svg>';
 const CAMPO={w:['O que é',t=>t.w],q:['Quando usar',t=>t.q],s:['Softwares e recursos',t=>t.s.join(', ')],o:['O que entregar ao cliente',t=>t.o],c:['Custo',t=>CU[t.c]],e:['Esforço',t=>ES[t.e]],t:['Etapa',t=>ET[t.t]],te:['Serve para',t=>emp(t)],k:['Cuidado',t=>t.k],ar:['Base na ABEPRO',t=>t.ar+' '+SUB[t.ar]],cur:['Disciplinas da área',t=>CUR[t.ar.split('.')[0]]],p:['Perguntas',t=>t.p.join(' ')],r:['Para estudar',t=>t.r.map(rn).join('; ')]};
 const prova=async id=>{const c=new TextEncoder;for(let n=0;;n+=256){const L=await Promise.all(Array.from({length:256},(_,i)=>crypto.subtle.digest('SHA-256',c.encode(id+'|'+(n+i)))));for(let i=0;i<256;i++){const h=new Uint8Array(L[i]);if(!h[0]&&!h[1])return String(n+i)}}};
 const enviados=new Set,quem={perfil:'',nome:'',email:''};let rasc={},rv=null;
 const fl=c=>{const k=S.cur+'|'+c,f=enviados.has(k);return`<button class="fl${f?' sent':''}" data-f="${c}" title="Propor revisão" aria-label="Propor revisão em ${CAMPO[c][0]}${f?' (já enviada)':''}">${BAND}</button>`};
-const FALHA={encerrada:'A coleta de revisões já terminou. Seu texto não foi enviado.',ocupado:'Muita gente enviando agora. Espere um minuto e tente de novo.',cheia:'A planilha de revisões está cheia. Avise quem enviou o link.',email:'Confira o e-mail ou deixe o campo vazio.',perfil:'Escolha quem você é.',erro:'Descreva o erro com pelo menos 5 letras.'};
-function revisar(c){const t=by[S.cur],k=t.n+'|'+c,d=rasc[k]||(rasc[k]={erro:'',correcao:'',id:Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('')});rv={t,c,k,d};if(ENVIO&&!d.prova)(d.prova=prova(d.id)).catch(()=>{});
+const FALHA={encerrada:'A coleta de revisões já terminou. Seu texto não foi enviado.',ocupado:'Muita gente enviando agora. Espere um minuto e tente de novo.',cheia:'A planilha de revisões está cheia. Avise quem enviou o link.',email:'Confira o e-mail ou deixe o campo vazio.',perfil:'Escolha quem você é.',tipo:'Escolha o tipo de sinalização.',erro:'Descreva o que você notou com pelo menos 5 letras.'};
+function revisar(c){const t=by[S.cur],k=t.n+'|'+c,d=rasc[k]||(rasc[k]={tipo:'',erro:'',correcao:'',id:Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('')});rv={t,c,k,d};if(ENVIO&&!d.prova)(d.prova=prova(d.id)).catch(()=>{});
  $('dl').innerHTML=`<form novalidate><button type="button" class="x" aria-label="Fechar">×</button><h2 id="dlt">Propor revisão</h2><p class="nt" style="margin-top:4px">${E(t.n)}, campo “${CAMPO[c][0]}”</p><blockquote>${E(CAMPO[c][1](t))}</blockquote>
-<fieldset><legend>Quem é você?</legend>${PERFIS.map((p,i)=>`<label class="op"><input type="radio" name="perfil" value="${E(p)}"${quem.perfil===p?' checked':''}>${E(p)}</label>`).join('')}</fieldset>
-<label class="fd">Qual erro você identificou?<textarea name="erro" maxlength="1000" required>${E(d.erro)}</textarea></label>
-<label class="fd">Proposta de correção <span>(opcional)</span><textarea name="correcao" maxlength="1000">${E(d.correcao)}</textarea></label>
+<fieldset><legend>O que você quer sinalizar?</legend>${TIPOS.map(p=>`<label class="op"><input type="radio" name="tipo" value="${E(p)}"${d.tipo===p?' checked':''}>${E(p)}</label>`).join('')}</fieldset>
+<fieldset><legend>Quem é você?</legend>${Object.keys(PERFIS).map(p=>`<label class="op"><input type="radio" name="perfil" value="${E(p)}"${quem.perfil===p?' checked':''}>${E(p)}</label>`).join('')}</fieldset>
+<label class="fd">Descreva o que você notou<textarea name="erro" maxlength="950" required>${E(d.erro)}</textarea></label>
+<label class="fd">Como deveria ficar? <span>(opcional)</span><textarea name="correcao" maxlength="1000">${E(d.correcao)}</textarea></label>
 <label class="fd">Nome <span>(opcional)</span><input name="nome" maxlength="80" autocomplete="name" value="${E(quem.nome)}"></label>
 <label class="fd">E-mail para contato <span>(opcional)</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${E(quem.email)}"></label>
 <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
 <p class="nt">Seu relato vai para uma planilha privada de quem organiza esta revisão. Nome e e-mail só servem para falar com você sobre ele.</p>
 <p class="er" role="alert"></p><button class="go">Enviar revisão</button></form>`;
  $('dl').showModal();$('dl').scrollTop=0}
-$('dl').addEventListener('input',e=>{const n=e.target.name,v=e.target.value;if(n in quem)quem[n]=v;else if(rv&&(n==='erro'||n==='correcao'))rv.d[n]=v});
+$('dl').addEventListener('input',e=>{const n=e.target.name,v=e.target.value;if(n in quem)quem[n]=v;else if(rv&&(n==='tipo'||n==='erro'||n==='correcao'))rv.d[n]=v});
 $('dl').addEventListener('click',e=>{if(e.target===$('dl')||e.target.closest('.x')||e.target.id==='dlf')$('dl').close()});
 $('dl').addEventListener('close',()=>{const b=rv&&$('card').querySelector(`[data-f="${rv.c}"]`);if(b)b.focus()});
 $('dl').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,a=rv,er=f.querySelector('.er'),bt=f.querySelector('.go'),mal=(m,n)=>{er.textContent=m;const i=n&&f.querySelector(`[name=${n}]`);if(i)i.focus();else er.scrollIntoView({block:'nearest'})};
  const v=Object.fromEntries(new FormData(f));er.textContent='';
- if(!v.perfil)return mal(FALHA.perfil,'perfil');if(v.erro.trim().length<5)return mal(FALHA.erro,'erro');
+ if(!v.tipo)return mal(FALHA.tipo,'tipo');if(!v.perfil)return mal(FALHA.perfil,'perfil');if(v.erro.trim().length<5)return mal(FALHA.erro,'erro');
  if(v.email.trim()&&!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(v.email.trim()))return mal(FALHA.email,'email');
  if(!ENVIO)return mal('Esta é uma prévia: a coleta ainda não foi ligada e nada foi enviado.');
  bt.disabled=true;bt.textContent='Enviando…';
  const ct=new AbortController,tm=setTimeout(()=>ct.abort(),40000);let j;
- try{const q=await fetch(ENVIO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ct.signal,body:JSON.stringify({...v,id:a.d.id,prova:await a.d.prova,ficha:a.t.n,campo:CAMPO[a.c][0],versao:VERSAO})});j=await q.json()}catch(x){j=null}
+ try{const q=await fetch(ENVIO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ct.signal,body:JSON.stringify({...v,perfil:PERFIS[v.perfil],erro:`[${v.tipo}] ${v.erro}`,id:a.d.id,prova:await a.d.prova,ficha:a.t.n,campo:CAMPO[a.c][0],versao:VERSAO})});j=await q.json()}catch(x){j=null}
  clearTimeout(tm);if(!f.isConnected)return j?.ok&&feito(a);
  if(j?.ok){feito(a);$('dl').innerHTML=`<h2 id="dlt">Revisão recebida</h2><p style="margin:10px 0 0">Obrigado! Seu relato sobre “${CAMPO[a.c][0]}” em ${E(a.t.n)} foi gravado.</p><button class="go" id="dlf">Voltar à ficha</button>`;$('dlf').focus();return}
  bt.disabled=false;bt.textContent='Tentar de novo';mal(FALHA[j?.erro]||'Não consegui confirmar o envio. Verifique a internet e tente de novo. Seu texto continua aqui.')});
