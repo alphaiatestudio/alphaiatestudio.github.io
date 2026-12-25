@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arsenal de Engenharia de Produção v 0.6</title>
+<title>Arsenal de Engenharia de Produção v 0.6.1</title>
 <meta name="claude:search" content="Mapa mental interativo com 248 métodos e ferramentas de Engenharia de Produção para consultoria em empresas, em 13 temas que irradiam do centro, organizados pelas áreas da ABEPRO e por currículos de universidades federais. Cada ficha traz o que é, quando usar, softwares, entrega ao cliente e cuidados. Há combinações por tipo de empresa e lista para copiar. Também: lean, PCP, logística, qualidade, custos, ergonomia, pesquisa operacional.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
@@ -102,7 +102,7 @@ dl{margin:14px 0 0;display:grid;gap:12px}dt{font-weight:600;color:var(--hot);fon
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="top">
-<h1>Arsenal de Engenharia de Produção <small class="ver">v 0.6</small></h1>
+<h1>Arsenal de Engenharia de Produção <small class="ver">v 0.6.1</small></h1>
 <p>248 métodos e ferramentas em 13 temas para prestar consultoria. Escolha o tipo de empresa, veja quando usar cada método, com quais softwares, o que entregar ao cliente e que perguntas fazer.</p>
 <p class="rv" id="rv">Viu um erro, algo faltando ou algo a melhorar? Abra uma ficha e toque na bandeira <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h10l-2.5 3.5L15 10H5"/></svg> ao lado do campo. <span id="rvp"></span></p>
 <div class="bar">
@@ -479,8 +479,8 @@ const pal=s=>(norm(s).match(/[a-z0-9]+/g)||[]).map(raiz),junto=p=>p.map((_,i)=>p
 const termo=s=>{const p=pal(s);return{s,p,j:p.join(''),i:junto(p)}};
 const TB=B.map(b=>[b.n,...(SIN['#'+b.n]||'').split(';').filter(Boolean)].map(termo));
 // k[0] é o nome, k[1] o que está entre parênteses nele (ou o próprio nome), o resto são sinônimos
-for(const t of T){t.k=[t.n,(t.n.match(/\((.+)\)/)||[])[1]||t.n,...(SIN[t.n]||'').split(';').filter(Boolean)].map(termo);t.ks=new Set(pal(t.s.join(' ')));t.kt=pal(t.h)}
-const VOC=[...new Set([...T.flatMap(t=>t.k.flatMap(k=>k.p)),...TB.flat().flatMap(k=>k.p)])],VTX=new Set(T.flatMap(t=>t.kt));
+for(const t of T){t.nomes=[t.n,(t.n.match(/\((.+)\)/)||[])[1]||t.n,...(SIN[t.n]||'').split(';').filter(Boolean)].map(termo);t.ks=new Set(pal(t.s.join(' ')));t.kt=pal(t.h)}
+const VOC=[...new Set([...T.flatMap(t=>t.nomes.flatMap(k=>k.p)),...TB.flat().flatMap(k=>k.p)])],VTX=new Set(T.flatMap(t=>t.kt));
 // distância de edição, contando letra trocada de lugar como um erro só
 const dist=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let q=[],p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1)}q=p;p=c}return p[b.length]};
 const comeca=(x,w)=>x===w||x.startsWith(w)&&(w.length>1||/\d/.test(w)===false);
@@ -489,11 +489,11 @@ const frase=(k,j)=>k.j===j?3:j.length>2&&k.i[0]?.startsWith(j)?2:j.length>3&&k.i
 function acha(ws,j){const R=new Map,tema=new Map;
  B.forEach((b,i)=>{let m=0,c='';for(const k of TB[i]){const f=frase(k,j);if(f>m&&(f>1||k===TB[i][0])){m=f;c=k.s}}if(m)tema.set(i,[m,c])});
  for(const t of T){let s=0,por='';
-  t.k.forEach((k,i)=>{const f=frase(k,j),v=f&&(i>1?[0,60,68,95]:[0,70,90,100-2*i])[f];if(v>s){s=v;por=i>1?k.s:''}});
+  t.nomes.forEach((k,i)=>{const f=frase(k,j),v=f&&(i>1?[0,60,68,95]:[0,70,90,100-2*i])[f];if(v>s){s=v;por=i>1?k.s:''}});
   if(s<75&&ws.every(w=>t.ks.has(w))){s=75;por=''}
   if(tema.has(t.b.i))s=Math.max(s,tema.get(t.b.i)[0]>1?45:35);
   if(s<60){let tot=0,p2='';for(const w of ws){let v=0;
-    t.k.forEach((k,i)=>{const e=k.p.some(x=>x===w)?1:k.p.some(x=>comeca(x,w))?.8:!i&&w.length>4&&k.p.some(x=>x.includes(w))?.6:0,z=e*(i>1?48:58);if(z>v){v=z;if(i>1)p2=k.s}});
+    t.nomes.forEach((k,i)=>{const e=k.p.some(x=>x===w)?1:k.p.some(x=>comeca(x,w))?.8:!i&&w.length>4&&k.p.some(x=>x.includes(w))?.6:0,z=e*(i>1?48:58);if(z>v){v=z;if(i>1)p2=k.s}});
     if(v<50&&t.ks.has(w)){v=50;p2=''}
     if(!v&&TB[t.b.i].some(k=>k.p.some(x=>w.length>4?x.startsWith(w):x===w)))v=26;
     if(!v&&t.kt.some(x=>w.length>4?x.startsWith(w):x===w))v=12;
@@ -572,7 +572,7 @@ function curves(){const f=$('fx'),s=f.querySelector(':scope>svg');if(!s)return;c
 $('fx').onclick=e=>{const t=e.target.closest('[data-t]'),b=e.target.closest('[data-b]');if(t)open(T[t.dataset.t]);else if(b)go(+b.dataset.b)};
 
 /* revisão pelos leitores */
-const ENVIO='https://script.google.com/macros/s/AKfycbw1nG3_BTzE2lT4do2z9C7m05ewuSoVyPDQ3JRon9e0pKpJfESHllNzoZZ32wwH5Xtc/exec',VERSAO='0.6';
+const ENVIO='https://script.google.com/macros/s/AKfycbw1nG3_BTzE2lT4do2z9C7m05ewuSoVyPDQ3JRon9e0pKpJfESHllNzoZZ32wwH5Xtc/exec',VERSAO='0.6.1';
 // perfil na tela -> nome que o script antigo da planilha aceita. O tipo também vai no começo do texto. Assim o envio funciona com o script antigo e com o novo, que separa tudo.
 const PERFIS={'Estudante de Engenharia de Produção':'Aluno de EP','Engenheiro de Produção':'Engenheiro de Produção (graduado ou pós)','Professor de Engenharia de Produção':'Professor','Outros':'Outra área'};
 const TIPOS=['Melhoria','Incompletude (falta definição)','Erro (definição errada)','Erro ortográfico','Outros comentários'];
