@@ -1,0 +1,11 @@
+// Notas de 0 a 10 na ordem árvore, rede e arquipélago. p é o peso; a nota final é a média ponderada.
+export const NOTAS=[
+{c:'Hierarquia legível',p:2,v:[9,8,9],t:'Dá para ver sem explicação o que é tema, subtema e método? Galho, subgalho e fruto são imediatos, assim como ilha, vila e prédio. Na rede, as três bolas de tamanhos diferentes pedem um segundo de leitura.'},
+{c:'Proximidade com sentido',p:2,v:[5.5,8,8],t:'Comparei a distância na cena com a afinidade real entre os temas. A correlação foi 0,46 na árvore, 0,72 na rede e 0,74 no arquipélago. Dos três vizinhos mais afins de cada tema, estão entre os três mais perto 49%, 74% e 72%. Empate técnico entre rede e arquipélago; a árvore perde porque os galhos formam um anel.'},
+{c:'Nomes à vista na visão geral',p:1.5,v:[5,8.5,9.5],t:'Média de temas com nome completo na tela, em 8 ângulos: 6,4 de 13 na árvore, 11,3 na rede e 13 no arquipélago. Na árvore, os galhos de trás ficam só com o ícone.'},
+{c:'Clareza de perto',p:1.5,v:[6,7,9],t:'Nos três, quase todos os métodos do subtema aberto aparecem com nome. A diferença é o que fica na frente: folhas escondem frutos, e esferas transparentes se misturam. No arquipélago, nada cobre o prédio visto de cima.'},
+{c:'Orientação',p:1,v:[7.5,6,9.5],t:'A pessoa sabe onde está depois de voar? A rede não tem chão nem lado certo. A árvore tem chão, mas a volta completa confunde. No arquipélago, a câmera mantém o mesmo norte e o mapa pequeno é idêntico ao mar.'},
+{c:'Identidade por forma e ícone',p:1,v:[6,6.5,9.5],t:'Dá para reconhecer o tema sem ler? Na árvore e na rede só mudam a cor e o ícone. No arquipélago, cada tema tem um marco: farol, fábrica, porto, capacete, cataventos, livros.'},
+{c:'Encanto e imersão',p:1.5,v:[8.5,9,9.5],t:'Critério de gosto, o mais discutível da lista. A rede impressiona na entrada. A árvore acolhe. O arquipélago conta uma história: anoitece, as janelas certas acendem e o iate parte.'},
+{c:'Leveza para o aparelho',p:1,v:[6,6.5,7.5],t:'Triângulos no pior ângulo, em qualidade alta: 422 mil na árvore, 330 mil na rede e 220 mil no arquipélago. As chamadas de desenho ficaram em 19, 48 e 36, abaixo do teto de 120 do estúdio. Falta medir em celular real.'}];
+const s=NOTAS.reduce((a,n)=>a+n.p,0);export const FINAIS=[0,1,2].map(i=>NOTAS.reduce((a,n)=>a+n.p*n.v[i],0)/s);
