@@ -10,6 +10,8 @@ Jogue online: https://alphaiatestudio.github.io/
 | SNAKES NEON 3D | `snakes-neon-3d-v2.9.html` |
 | Tetris Neon 3D | `tetris-neon-3d.html` |
 
+Página para clientes: [Alphaiate Soluções](https://alphaiatestudio.github.io/alphaiatesolucoes/), na pasta `alphaiatesolucoes/` (como editar: [LEIA-ME](alphaiatesolucoes/LEIA-ME.md)).
+
 Documentação dos jogos: [README-snake.md](README-snake.md) e [README-tetris.md](README-tetris.md).
 
 ## Senha do navio
