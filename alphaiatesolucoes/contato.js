@@ -5,6 +5,6 @@
    instagram: só o nome, sem @. Preencha quando a conta existir. */
 window.CONTATO = {
   whatsapp: '',
-  email: '',
+  email: 'alphaiatestudio@gmail.com',
   instagram: ''
 };

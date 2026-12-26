@@ -56,6 +56,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .cartao>img,.letra{width:100%;aspect-ratio:16/9;object-fit:cover}
 .letra{display:flex;align-items:flex-end;padding:30px;font-size:clamp(34px,4vw,52px);font-weight:700;line-height:1.04;letter-spacing:-.025em;color:var(--ouro);background:var(--marinho)}
 .cartao>div:last-child{display:flex;flex-direction:column;gap:10px;padding:24px 26px 28px}
+.letra.preta{color:#F2F5F7;background:#07080A}
+@media(min-width:1001px){.inteiro{grid-template-columns:repeat(6,minmax(0,1fr))}.inteiro .cartao{grid-column:span 2}.inteiro .cartao:nth-child(-n+2){grid-column:span 3}.inteiro .cartao:nth-child(n+3) .letra{padding:24px;font-size:34px}}
+@media(min-width:761px) and (max-width:1000px){.inteiro .cartao:last-child{grid-column:1/-1}.inteiro .cartao:last-child .letra{aspect-ratio:3/1}}
 .cartao p{font-size:17px;color:var(--texto)}
 
 #metodo{position:relative;overflow:hidden}#metodo .carta{opacity:.22}

@@ -16,6 +16,7 @@
   filtros.forEach(function (b) {
     b.addEventListener('click', function () {
       filtros.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      $('.cartoes').classList.toggle('inteiro', b.value === 'todos');
       todos('[data-area]').forEach(function (c) {
         c.hidden = b.value !== 'todos' && c.dataset.area.split(' ').indexOf(b.value) < 0;
       });
