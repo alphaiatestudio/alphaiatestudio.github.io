@@ -1,4 +1,5 @@
 // Palco e interface: um só renderizador, um só estado (tema, subtema, método) e três cenas que se trocam.
+import{ART,SEM,BASE,NIV}from'./artefatos.js';
 import * as T from 'three';
 import {OrbitControls} from '../vendor/controls/OrbitControls.js';
 import {TEMAS,SUBS,METODOS,SITUACOES,ANEL} from './dados.js';
@@ -47,7 +48,7 @@ function passoVoo(dt){voo.k=Math.min(1,voo.k+dt/voo.dur);const x=voo.k,e=x<.5?4*
 // ---------- rótulos ----------
 const cx=$('#rotulos');let rots=[],sujo=1,trot=0;const pv=v3();
 function montaRot(){cx.replaceChildren();rots=[];const faz=(n,i,t,h,no)=>{const d=document.createElement('div');d.className='rot rot-'+n;d.innerHTML=h;d.style.setProperty('--c',COR[t]||'#fff');d.style.setProperty('--k',TINTA[t]||'#000');d.dataset.n=n;d.dataset.i=i;cx.append(d);rots.push({n,i,t,d,no,on:0,dx:0,dy:0,w:0,h:0})};
- TEMAS.forEach((t,i)=>faz('t',i,i,svg(t.ic)+`<span>${E(t.n)}</span>`,W3.nos.t[i]));SUBS.forEach((s,j)=>faz('s',j,s.t,svg(s.ic)+E(s.n),W3.nos.s[j]));METODOS.forEach((m,i)=>faz('m',i,m.t,E(m.n),W3.nos.m[i]));if(W3.rotuloCentro)faz('c',0,0,E(W3.rotuloCentro.n),{p:W3.rotuloCentro.p,r:0,topo:0});
+ TEMAS.forEach((t,i)=>faz('t',i,i,svg(t.ic)+`<span>${E(t.n)}</span>`,W3.nos.t[i]));SUBS.forEach((s,j)=>faz('s',j,s.t,svg(s.ic)+E(s.n),W3.nos.s[j]));METODOS.forEach((m,i)=>faz('m',i,m.t,(ART[m.n]?TAB:'')+(NIV[m.n]?.[0]===1?'<i class="tri">▲</i>':'')+E(m.n),W3.nos.m[i]));if(W3.rotuloCentro)faz('c',0,0,E(W3.rotuloCentro.n),{p:W3.rotuloCentro.p,r:0,topo:0});
  rots.forEach(r=>{r.w=r.d.offsetWidth;r.h=r.d.offsetHeight});sujo=1}
 const zonas=()=>['#topo .marca','#modelos','#busca','#painel','#mapa','#jornada','#trilho','#lente'].map(s=>$(s)).filter(e=>e&&!e.hidden&&e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]});
 function rotula(){
@@ -65,7 +66,7 @@ function rotula(){
    if(ok)n++}
   for(const r of rots){r.d.classList.toggle('on',!!r.on);if(r.n==='t')r.d.classList.toggle('mini',!!r.mm&&!!r.on);r.d.classList.toggle('sel',r.n===nv&&(r.n==='m'?r.i===st.m:r.n==='s'&&r.i===st.s))}sujo=0}
  for(const r of rots)if(r.on)r.d.style.transform=`translate(${(r.x+r.dx).toFixed(1)}px,${(r.y+r.dy).toFixed(1)}px) translate(-50%,-100%) scale(${r.s.toFixed(3)})`}
-function numera(){const l=st.sit!=null?SITUACOES[st.sit].m:[];rots.forEach(r=>{if(r.n!=='m')return;const k=l.indexOf(r.i);r.d.innerHTML=(k>=0?`<span class="np">${k+1}</span>`:'')+E(METODOS[r.i].n);r.w=r.d.offsetWidth})}
+function numera(){const l=st.sit!=null?SITUACOES[st.sit].m:[];rots.forEach(r=>{if(r.n!=='m')return;const k=l.indexOf(r.i);r.d.innerHTML=(k>=0?`<span class="np">${k+1}</span>`:'')+(ART[METODOS[r.i].n]?TAB:'')+(NIV[METODOS[r.i].n]?.[0]===1?'<i class="tri">▲</i>':'')+E(METODOS[r.i].n);r.w=r.d.offsetWidth})}
 
 // ---------- escolha direta na cena ----------
 function acha(x,y){let b=null,bv=1;const nv=nivel(),esc=H/(2*Math.tan(cam.fov*Math.PI/360));
@@ -78,6 +79,8 @@ function dica(r,x,y){const d=$('#dica');if(!r){d.hidden=true;return}d.hidden=fal
 
 // ---------- painel ----------
 const esf=e=>`<span class="esf" title="Esforço ${ESF[e].toLowerCase()}">${[1,2,3].map(i=>`<i class="${i<=e?'on':''}"></i>`).join('')}</span>`,ir=(n,i,h)=>`<button data-v="${n}" data-i="${i}">${h}</button>`;
+const TAB='<svg class="ic tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>';
+function artef(m){const i=ART[m.n];return i?`<div class="art"><a href="${BASE+i}.html" target="_blank" rel="noopener">${TAB}Abrir modelo interativo</a><a class="ex" href="${BASE}modelos/${i}.xlsx" download>Baixar modelo em Excel</a>${NIV[m.n]?`<div class="nv n${NIV[m.n][0]}"><b>${NIV[m.n][0]===1?'▲ Revisão prioritária. Confira antes de usar.':'△ Precisa de revisão.'}</b> Ponto em aberto: ${E(NIV[m.n][1])}</div>`:'<small>Com exemplo preenchido. Aguardando revisão humana.</small>'}</div>`:SEM[m.n]?`<div class="art"><small><b>Sem modelo para baixar.</b> ${E(SEM[m.n])}</small></div>`:''}
 function painel(){const p=$('#painel'),n=nivel();document.body.classList.toggle('aberto',!!n);if(!n){p.hidden=true;return}
  const t=TEMAS[st.t],s=st.s!=null?SUBS[st.s]:0,m=st.m!=null?METODOS[st.m]:0,su=SUBS.map((x,j)=>[x,j]).filter(x=>x[0].t===st.t);
  const nav=`<div class="nav"><button data-a="sobe" aria-label="Voltar um nível">${svg('arrow-left')}</button>${n==='t'?ir('','','Todos os temas'):n==='s'?ir('t',st.t,E(t.n)):ir('s',st.s,E(s.n))}<button class="fx" data-a="tudo" aria-label="Fechar e ver tudo">${svg('x')}</button></div>`;
@@ -89,7 +92,7 @@ function painel(){const p=$('#painel'),n=nivel();document.body.classList.toggle(
   cor=`<section><h3>${svg('list')}Métodos<span style="margin-left:auto;font:400 13.5px var(--ft);color:var(--soft)">esforço</span></h3><div class="li">${s.m.map(i=>ir('m',i,`<b>${E(METODOS[i].n)}</b>`+esf(METODOS[i].e))).join('')}</div></section>`;
   const k=su.findIndex(x=>x[1]===st.s);pe=pp('s',su[(k+su.length-1)%su.length][1],su[(k+1)%su.length][1],i=>SUBS[i].n)}
  else{cab=`<h2>${E(m.n)}</h2><p>${E(m.w)}</p>`;const bl=(ic,h,c)=>`<section><h3>${svg(ic)}${h}</h3>${c}</section>`;
-  cor=`<div class="fatos"><div>${svg('gauge')}<span>Esforço</span><b>${ESF[m.e]}</b></div><div>${svg('hand-coins')}<span>Custo</span><b>${CUS[m.c][0]}</b></div><div>${svg('clock')}<span>Etapa</span><b>${ETA[m.et]}</b></div></div>`
+  cor=artef(m)+`<div class="fatos"><div>${svg('gauge')}<span>Esforço</span><b>${ESF[m.e]}</b></div><div>${svg('hand-coins')}<span>Custo</span><b>${CUS[m.c][0]}</b></div><div>${svg('clock')}<span>Etapa</span><b>${ETA[m.et]}</b></div></div>`
    +bl('mouse-pointer-click','Quando usar',`<p>${E(m.q)}</p>`)+bl('package-check','O que entregar',`<p>${E(m.o)}</p>`)+(m.k?bl('triangle-alert','Cuidado',`<p class="cuid">${E(m.k)}</p>`):'')
    +(m.p.length?bl('message-circle-question','Perguntas para o cliente',`<ul>${m.p.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`):'')+bl('app-window','Com o que fazer',`<div class="fic">${m.s.split(', ').map(x=>`<span>${E(x)}</span>`).join('')}</div>`)
    +(m.j.length?bl('link','Anda junto com',`<div class="fic">${m.j.map(i=>ir('m',i,bola(METODOS[i].t,SUBS[METODOS[i].u].ic)+E(METODOS[i].n))).join('')}</div>`):'')
@@ -126,7 +129,7 @@ const nm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),lev=
 const IDX=[...TEMAS.map((t,i)=>['t',i,nm(t.n),nm(t.sin),nm(t.d),6]),...SUBS.map((s,i)=>['s',i,nm(s.n),'',nm(TEMAS[s.t].n),3]),...METODOS.map((m,i)=>['m',i,nm(m.n),nm(m.sin),nm([m.w,m.s,m.q,m.arn].join(' ')),0])].map(x=>[...x,(x[2]+' '+x[3]).split(/[^a-z0-9]+/)]);
 function procura(q){const p=nm(q).split(/[^a-z0-9]+/).filter(x=>x&&!/^(de|da|do|e|a|o|em|para|com)$/.test(x));if(!p.length)return[];const qq=nm(q).trim();return IDX.map(x=>{let s=x[5]+(x[2]===qq?80:x[2].startsWith(qq)?40:0)+(x[3].split(';').some(z=>z.trim()===qq)?60:0);for(const w of p){if(x[6].includes(w))s+=20;else if(x[6].some(z=>z.startsWith(w)))s+=14;else if(w.length>2&&x[2].includes(w))s+=9;else if(w.length>3&&x[6].some(z=>z.length>3&&lev(z,w)<2))s+=7;else if(w.length>2&&x[4].includes(w))s+=4;else return 0}return[s,x[0],x[1]]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,9)}
 $('#busca').insertAdjacentHTML('beforeend',svg('search'));const qi=$('#q'),ac=$('#achados');let sel=0;
-function lista(){const r=procura(qi.value);sel=0;ac.hidden=!qi.value.trim();qi.setAttribute('aria-expanded',!ac.hidden);ac.innerHTML=r.length?r.map(([,n,i],k)=>{const t=n==='t'?i:n==='s'?SUBS[i].t:METODOS[i].t,ic=n==='t'?TEMAS[i].ic:n==='s'?SUBS[i].ic:SUBS[METODOS[i].u].ic,o=n==='t'?TEMAS[i]:n==='s'?SUBS[i]:METODOS[i];return`<button role="option" aria-selected="${!k}" data-n="${n}" data-i="${i}">${bola(t,ic)}<span><b>${E(o.n)}</b><small>${n==='t'?'Tema':n==='s'?'Subtema de '+E(TEMAS[t].n):E(TEMAS[t].n)+', '+E(SUBS[o.u].n)}</small></span></button>`}).join(''):'<p>Nada com esse nome. Tente uma sigla ou o nome do software.</p>'}
+function lista(){const r=procura(qi.value);sel=0;ac.hidden=!qi.value.trim();qi.setAttribute('aria-expanded',!ac.hidden);ac.innerHTML=r.length?r.map(([,n,i],k)=>{const t=n==='t'?i:n==='s'?SUBS[i].t:METODOS[i].t,ic=n==='t'?TEMAS[i].ic:n==='s'?SUBS[i].ic:SUBS[METODOS[i].u].ic,o=n==='t'?TEMAS[i]:n==='s'?SUBS[i]:METODOS[i];return`<button role="option" aria-selected="${!k}" data-n="${n}" data-i="${i}">${bola(t,ic)}<span><b>${E(o.n)}</b><small>${n==='t'?'Tema':n==='s'?'Subtema de '+E(TEMAS[t].n):E(TEMAS[t].n)+', '+E(SUBS[o.u].n)+(ART[o.n]?(NIV[o.n]?.[0]===1?' · modelo com revisão prioritária':' · com modelo'):'')}</small></span></button>`}).join(''):'<p>Nada com esse nome. Tente uma sigla ou o nome do software.</p>'}
 const pega=b=>{if(!b)return;qi.value='';ac.hidden=true;qi.blur();if(st.sit!=null&&!(b.dataset.n==='m'&&SITUACOES[st.sit].m.includes(+b.dataset.i)))rota(null,0);vai(b.dataset.n,+b.dataset.i)};
 qi.addEventListener('input',lista);qi.addEventListener('focus',()=>qi.value&&lista());qi.addEventListener('keydown',e=>{const o=[...ac.querySelectorAll('button')];if(e.key==='Enter'){e.preventDefault();pega(o[sel])}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+o.length)%o.length;o.forEach((b,k)=>b.setAttribute('aria-selected',k===sel));o[sel].scrollIntoView({block:'nearest'})}else if(e.key==='Escape'){e.stopPropagation();qi.value='';ac.hidden=true;qi.blur()}});
 ac.addEventListener('pointerdown',e=>{e.preventDefault();pega(e.target.closest('button'))});qi.addEventListener('blur',()=>setTimeout(()=>ac.hidden=true,150));
