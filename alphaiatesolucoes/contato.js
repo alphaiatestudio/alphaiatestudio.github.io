@@ -8,6 +8,6 @@
 window.CONTATO = {
   whatsapp: '',
   email: 'alphaiatestudio@gmail.com',
-  planilha: '',
+  planilha: 'https://script.google.com/macros/s/AKfycbwcxl1iYsZTdZXgycjQYT0mwR0DkDuCZhLtzT2Eg6XXuDCrQa_wB6YuGMlmn9EV6qsoRA/exec',
   instagram: ''
 };
