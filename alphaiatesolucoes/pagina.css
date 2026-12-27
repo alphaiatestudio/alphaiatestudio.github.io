@@ -83,6 +83,8 @@ form{display:none;flex-direction:column;gap:18px;font-size:17px;font-weight:600}
 label{display:block;margin-bottom:7px}
 input,textarea{display:block;width:100%;min-height:52px;padding:12px 14px;font:400 17px "Instrument Sans",system-ui,sans-serif;color:var(--marinho);background:#fff;border:2px solid var(--marinho);border-radius:4px}textarea{resize:vertical}
 form .botao{align-self:flex-start;min-height:56px;color:#fff;background:var(--marinho)}form .botao:hover{background:#17395A}
+[hidden]{display:none!important}.isca{position:absolute;left:-9999px;width:1px;min-height:0;height:1px;padding:0}
+#retorno{margin:0}#retorno:empty{display:none}form .botao:disabled{opacity:.6;cursor:wait}
 form small{font-size:15px;font-weight:500}
 .so-com{display:none!important}
 .com-contato .so-com{display:inline-flex!important}.com-contato p.so-com{display:block!important}.com-contato .so-sem{display:none!important}

@@ -168,11 +168,14 @@
     <div id="canais"></div>
   </div>
   <form id="form">
-    <div><label for="nome">Seu nome</label><input id="nome" autocomplete="name" required></div>
-    <div><label for="empresa">Empresa e ramo</label><input id="empresa" autocomplete="organization" required></div>
-    <div><label for="problema">O que você quer melhorar</label><textarea id="problema" rows="4" required></textarea></div>
+    <div><label for="nome">Seu nome</label><input id="nome" maxlength="80" autocomplete="name" required></div>
+    <div><label for="empresa">Empresa e ramo</label><input id="empresa" maxlength="120" autocomplete="organization" required></div>
+    <div id="campo-contato" hidden><label for="contato-cliente">Seu WhatsApp ou e-mail</label><input id="contato-cliente" maxlength="120"></div>
+    <div><label for="problema">O que você quer melhorar</label><textarea id="problema" rows="4" maxlength="1500" required></textarea></div>
+    <input class="isca" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="botao" id="enviar" type="submit">Continuar</button>
-    <small>A mensagem abre pronta para você revisar e enviar. Esta página não guarda o que você escreve.</small>
+    <p id="retorno" role="status"></p>
+    <small id="aviso">A mensagem abre pronta para você revisar e enviar. Esta página não guarda o que você escreve.</small>
   </form>
 </div></section>
 </main>
