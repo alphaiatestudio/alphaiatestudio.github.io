@@ -45,6 +45,10 @@ export const halo=()=>tela(128,128,x=>{const g=x.createRadialGradient(64,64,0,64
 export function icone(n,cor){const t=tela(128,128,()=>{}),x=t.image.getContext('2d'),im=new Image;im.onload=()=>{x.drawImage(im,14,14,100,100);t.needsUpdate=true};
  im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`);return t}
 
+// Logo do Alphaiate Studio em um plano de largura w. "mat" muda o material (luminoso, com neblina...).
+export function logo(w,{forma='vertical',mat={}}={}){const [a,b]=forma==='vertical'?[1024,750]:[1536,255],t=tela(a,b,()=>{}),x=t.image.getContext('2d'),im=new Image;t.anisotropy=8;im.onload=()=>{x.drawImage(im,0,0,a,b);t.needsUpdate=true};im.src=`img/${forma}-ouro.svg`;
+ return new T.Mesh(new T.PlaneGeometry(w,w*b/a),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,...mat}))}
+
 // Trilha luminosa da jornada, com traços que correm no sentido do percurso.
 export function trilha(pts,{raio=.05,cor='#fff',arco=.12}={}){const l=[];pts.forEach((p,i)=>{l.push(p);const q=pts[i+1];if(q)l.push(p.clone().lerp(q,.5).add(v3(0,p.distanceTo(q)*arco,0)))});
  const c=new T.CatmullRomCurve3(l,false,'centripetal');c.arcLengthDivisions=2000;const len=c.getLength(),g=new T.TubeGeometry(c,Math.min(900,l.length*22),raio,5);

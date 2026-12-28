@@ -89,5 +89,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
  .cab{padding-top:12px!important;padding-bottom:10px!important}.cab h1{font-size:24px!important}.cab p{font-size:14px!important;margin-top:2px!important}.mundos p{font-size:14px}.mundos h2{font-size:21px}.mundos div{bottom:12px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
 
+/* marca do Alphaiate Studio sempre na tela, para aparecer em qualquer captura */
+#selo{position:fixed;z-index:3;right:76px;bottom:16px;width:118px;height:auto;pointer-events:none;padding:9px 11px;border-radius:12px;background:#0d322dd9;transition:right .45s var(--mv)}body.aberto #selo{right:calc(var(--pw) + 92px)}.cabl{display:block;width:230px;height:auto;margin-bottom:14px}
+@media(max-width:820px){#selo,body.aberto #selo{right:10px;bottom:78px;width:92px;padding:7px 8px}body.aberto #selo{display:none}.cabl{width:170px}}@media(max-height:500px){#selo{display:none}.cabl{width:150px;margin-bottom:8px}}
+
 /* artefatos */
 .art{display:grid;gap:8px;margin-bottom:14px}.art a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;text-decoration:none;background:#c2410c;color:#fff}.art a:hover{background:#a83709}.art a.ex{background:none;color:var(--ink);border:1.5px solid var(--line)}.art small{color:var(--soft);font-size:13.5px;line-height:1.4}.nv{border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.4}.nv.n1{background:#fbdad1;color:#8c2408}.nv.n2{background:#fdeac2;color:#6b4a00}.tri{font-style:normal;color:#d9480f;margin-right:4px}.rot-m.sel .tri{color:inherit}.rot-m .tab{width:12px;height:12px;margin-right:5px;vertical-align:-1.5px;color:var(--hot)}.rot-m.sel .tab{color:inherit}

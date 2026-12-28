@@ -2,7 +2,7 @@
 // Ilha = tema, com um marco próprio. Vila = subtema. Prédio = método, mais alto quando dá mais trabalho.
 import * as T from 'three';
 import {TEMAS,SUBS,METODOS,AFIN,SITUACOES} from './dados.js';
-import {COR,v3,dado,suave,pesavel,junta,halo,limpa,U,idT,NM} from './kit.js';
+import {COR,v3,dado,suave,pesavel,junta,halo,limpa,U,idT,NM,logo} from './kit.js';
 
 // ---------- peças de baixo polígono, com cor por vértice; tinta 1 = cor do tema, 2 = janela que acende ----------
 const cc=new T.Color;
@@ -118,6 +118,9 @@ void main(){vec2 p=w.xz;float D=1e3;for(int i=0;i<13;i++)D=min(D,length(p-il[i].
  const ig=junta([pz(ext(casco,.2),'#0d322d',0,-.08,0,{sx:.93,sz:.9}),pz(ext(casco,.24),'#ffffff',0,.12,0),pz(ext(casco,.03),'#d9a566',0,.36,0,{sx:.95,sz:.9}),pz(cx(1.55,.27,.58),'#ffffff',-.2,.52,0),pz(cx(1.5,.13,.6),'#1d3a48',-.18,.54,0,{t:2}),pz(cx(1.0,.24,.5),'#ffffff',-.35,.78,0),pz(cx(.96,.12,.52),'#1d3a48',-.32,.8,0,{t:2}),pz(cx(.72,.05,.54),'#ffffff',-.42,.96,0),pz(cl(.02,.03,.5,6),'#ffffff',-.5,1.2,0),pz(cl(.12,.12,.05,12),'#ffffff',-.5,1.32,0),pz(cx(.3,.17,.02),'#e4603f',-1.45,.82,0),pz(cl(.015,.015,.5,5),ESC,-1.6,.66,0)]);
  {const k=ig.attributes.position.count;ig.setAttribute('aM',new T.BufferAttribute(new Float32Array(k).fill(NM),1));ig.setAttribute('aK',new T.BufferAttribute(new Float32Array(k*3).fill(1),3))}
  const iate=new T.Group(),icasco=new T.Mesh(ig,new T.MeshStandardMaterial({vertexColors:true,roughness:.35}));icasco.castShadow=false;iate.add(icasco);iate.scale.setScalar(1.45);
+ // logo do Alphaiate Studio: nos dois lados do casco e grande sobre o mar
+ for(const s of[1,-1]){const l=logo(1.5,{forma:'horizontal',mat:{polygonOffset:true,polygonOffsetFactor:-2}});l.position.set(-.55,.24,s*.425);if(s<0)l.rotation.y=Math.PI;iate.add(l)}
+ {const l=logo(11,{mat:{fog:false,opacity:.9}});l.rotation.x=-Math.PI/2;l.position.set(37.5,.6,6);l.renderOrder=1;G.add(l)}
  const est=new T.Mesh(new T.PlaneGeometry(7,3,1,1).rotateX(-Math.PI/2).translate(-4.4,.05,0),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTempo:U.tempo,v:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float uTempo,v;void main(){float x=1.-u.x,y=abs(u.y-.5)*2.;float b=smoothstep(.16,.0,abs(y-(.22+x*.7)))+.5*smoothstep(.3,.0,y)*(1.-x);b*=.6+.4*sin(x*30.+uTempo*9.);gl_FragColor=vec4(1.,1.,1.,b*(1.-x)*(1.-x)*v*.8);}'}));iate.add(est);G.add(iate);
  // rota pelo mar: linha reta que se afasta das ilhas
  const rota=(a,b)=>{const n=34,p=Array.from({length:n+1},(_,i)=>a.clone().lerp(b,i/n));for(let k=0;k<260;k++){for(let i=1;i<n;i++){const c=p[i];for(const o of I){const dx=c.x-o.x,dz=c.z-o.z,l=Math.hypot(dx,dz)||.01,f=o.R+1.6;if(l<f){c.x+=dx/l*(f-l)*.6;c.z+=dz/l*(f-l)*.6}}}for(let i=1;i<n;i++){p[i].x+=((p[i-1].x+p[i+1].x)/2-p[i].x)*.5;p[i].z+=((p[i-1].z+p[i+1].z)/2-p[i].z)*.5}}return p};

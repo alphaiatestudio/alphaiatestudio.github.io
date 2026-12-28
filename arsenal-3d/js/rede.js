@@ -1,7 +1,7 @@
 // Modelo 2. Tecnológica: o mapa vira um espaço em que perto e longe significam afinidade.
 import * as T from 'three';
 import {TEMAS,SUBS,METODOS,AFIN} from './dados.js';
-import {COR,TINTA,v3,dado,pesavel,junta,tela,halo,icone,trilha,limpa,U,idS,idT,peso} from './kit.js';
+import {COR,TINTA,v3,dado,pesavel,junta,tela,halo,icone,trilha,limpa,U,idS,idT,peso,logo} from './kit.js';
 
 export function criar({cena,cam,q,parado}){
  const G=new T.Group(),R=dado(9),M=new T.Matrix4(),Q=new T.Quaternion(),C=new T.Color(),nos={t:[],s:[],m:[]};cena.add(G);
@@ -40,6 +40,8 @@ export function criar({cena,cam,q,parado}){
  for(let r=6;r<=36;r+=6)for(let i=0;i<120;i++){const a=i/120*6.283,b=(i+1)/120*6.283;seg(v3(Math.cos(a)*r,piso,Math.sin(a)*r),v3(Math.cos(b)*r,piso,Math.sin(b)*r),'#3fb8a4',.26*(1-r/46))}
  P.forEach((p,i)=>{seg(v3(p.x,p.y-raio[i],p.z),v3(p.x,piso,p.z),COR[i],.4);for(let k=0;k<40;k++){const a=k/40*6.283,b=(k+1)/40*6.283;seg(v3(p.x+Math.cos(a)*.8,piso,p.z+Math.sin(a)*.8),v3(p.x+Math.cos(b)*.8,piso,p.z+Math.sin(b)*.8),COR[i],.7)}});
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lp,3));g.setAttribute('color',new T.Float32BufferAttribute(lc,3));G.add(new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false})))}
+ // logo do Alphaiate Studio: grande e luminosa, ao fundo
+ {const f=logo(44,{mat:{fog:false,opacity:.3}});f.position.set(0,1,-52);f.lookAt(6,15,41);f.renderOrder=-1;G.add(f)}
  {const n=q?2600:900,a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=R.e(-60,60);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));G.add(new T.Points(g,new T.PointsMaterial({map:hl,color:'#a9f0e2',size:.22,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false})))}
  // ícones nos núcleos (temas) e nos subtemas
  const sp=(n,t,p,r,id)=>{const o=new T.Sprite(new T.SpriteMaterial({map:icone(n,TINTA[t]),transparent:true,depthWrite:false,fog:false}));o.scale.setScalar(r*1.3);o.userData={p,r,id};o.renderOrder=3;G.add(o);return o};

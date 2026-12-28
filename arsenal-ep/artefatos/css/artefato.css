@@ -57,3 +57,11 @@ td.b1,td.b2,td.b3{font-weight:700}
 .selo.n1{background:#ffd9a3;border-color:#ffd9a3;color:#5a2a00;font-weight:700}.selo.n3{border-color:#5d8a80;color:#c5dcd6}
 .alerta{padding-block:13px;line-height:1.45}.alerta.a1{background:var(--ruim);color:var(--ruimt)}.alerta.a2{background:var(--med);color:var(--medt)}
 .pri1{columns:2 340px;column-gap:38px;padding:0;margin:0;list-style:none}.pri1 li{break-inside:avoid;padding:8px 0 8px 12px;border-left:4px solid var(--ruimt);margin-bottom:8px;line-height:1.4}.pri1 a{font-weight:700;display:block}
+/* marca do Alphaiate Studio: fundo, topo, rodapé e folha impressa */
+.mfundo{position:fixed;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none}.mfundo img{display:block;width:min(74vw,680px);height:auto;opacity:.11}
+@media(prefers-color-scheme:dark){.mfundo img{opacity:.17}}
+.topo>.lar{position:relative}.mtopo{position:absolute;right:max(4vw,16px);top:0;display:block}.mtopo img{display:block;width:190px;height:auto}
+.mpe{font-size:14px;color:var(--soft)}.mpdf{display:none}
+@media(max-width:700px){.mtopo{position:static;display:inline-block;margin-bottom:12px}.mtopo img{width:150px}}
+@page{margin:14mm 12mm 16mm;@bottom-left{content:"© 2026 Alphaiate Studio";font:9pt system-ui,sans-serif;color:#555}@bottom-center{content:"alphaiatestudio.github.io";font:9pt system-ui,sans-serif;color:#555}@bottom-right{content:counter(page) " de " counter(pages);font:9pt system-ui,sans-serif;color:#555}}
+@media print{:root{color-scheme:light!important}.mfundo{display:none}.mtopo{display:none}.mpdf{display:grid;place-items:center;position:fixed;inset:0;z-index:-1}.mpdf img{width:125mm;opacity:.15}}

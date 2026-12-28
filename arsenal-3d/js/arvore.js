@@ -1,7 +1,7 @@
 // Modelo 1. Natural: tronco = Engenharia de Produção, galho = tema, subgalho = subtema, tufo e fruto = método.
 import * as T from 'three';
 import {TEMAS,SUBS,METODOS,ANEL} from './dados.js';
-import {COR,v3,dado,pesavel,comM,tubo,junta,tela,halo,trilha,limpa,U,NM} from './kit.js';
+import {COR,v3,dado,pesavel,comM,tubo,junta,tela,halo,trilha,limpa,U,NM,logo} from './kit.js';
 
 export function criar({cena,cam,q,parado}){
  const G=new T.Group(),R=dado(5),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),C=new T.Color();cena.add(G);
@@ -56,6 +56,10 @@ export function criar({cena,cam,q,parado}){
  const nP=q?160:70,pp=new Float32Array(nP*3),pc=new Float32Array(nP*3);for(let i=0;i<nP;i++){pp.set([R.e(-12,12),R()*14,R.e(-12,12)],i*3);C.set(COR[i%13]).toArray(pc,i*3)}
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));
  const pt=new T.Points(pg,new T.ShaderMaterial({transparent:true,vertexColors:true,uniforms:{uTempo:U.tempo},vertexShader:'uniform float uTempo;varying vec3 c;varying float r;void main(){c=color;vec3 p=position;p.y=mod(p.y-uTempo*.5,14.);p.x+=sin(uTempo*.6+position.y*3.)*1.4+uTempo*.0;p.z+=cos(uTempo*.5+position.x*2.)*1.2;r=uTempo*1.5+position.x*9.;vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=150./-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 c;varying float r;void main(){vec2 u=gl_PointCoord-.5;float a=cos(r),b=sin(r);u=mat2(a,-b,b,a)*u;if(abs(u.x)*2.6+abs(u.y)>.42)discard;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));pt.frustumCulled=false;G.add(pt);
+ // placa do Alphaiate Studio no gramado, virada para a chegada
+ {const p=new T.Group(),x=-6.2,z=9.6,md=new T.MeshStandardMaterial({color:'#6b4a30',roughness:.9}),cx=(w,h,d,m,X,Y,Z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(X,Y,Z);o.castShadow=o.receiveShadow=true;p.add(o)};
+  cx(.24,3.6,.24,md,-2.1,1.5,0);cx(.24,3.6,.24,md,2.1,1.5,0);cx(5,3.5,.16,md,0,2.6,.1);cx(4.76,3.26,.1,new T.MeshStandardMaterial({color:'#0d322d',roughness:.7}),0,2.6,.17);
+  const l=logo(4);l.position.set(0,2.6,.235);p.add(l);p.position.set(x,chao(x,z),z);p.rotation.y=.3;G.add(p)}
  const av=[];for(let i=0;i<7;i++){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,.14,0,0,-.14,-.6,0,0,0,0,.14,.6,0,0,0,0,-.14],3));const o=new T.Mesh(g,new T.MeshBasicMaterial({color:'#4a4a3c',side:T.DoubleSide}));av.push(o);G.add(o)}
  let tr=null;const alto=v3(0,1,0);
  return{G,nos,exposicao:1.16,d2:15,d3:8.5,fundoIcone:32,lim:[2.2,48,1.62],centro:v3(0,8.6,0),
