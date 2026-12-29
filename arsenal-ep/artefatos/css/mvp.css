@@ -3,7 +3,7 @@
 @font-face{font-family:"Red Hat Text";font-weight:400;font-display:swap;src:url(../fontes/red-hat-text-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Red Hat Text";font-weight:600;font-display:swap;src:url(../fontes/red-hat-text-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Red Hat Text";font-weight:700;font-display:swap;src:url(../fontes/red-hat-text-latin-700-normal.woff2) format("woff2")}
-/* MVP simplificado e completo */
+/* MVP simplificado e estendido */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a211e);--ink:light-dark(#10251f,#edf6f3);--soft:light-dark(#4f665f,#a9c2ba);--line:light-dark(#d5e0dc,#264a43);--panel:light-dark(#f3f7f5,#0f2d28);--campo:light-dark(#fffbe8,#1c3a2f);--campol:light-dark(#a8975a,#6f927f);--btn:#c2410c;--hot:light-dark(#b03a08,#ff9d6e);--faixa:#0d322d;--verde:light-dark(#1d6f42,#3bb27d);--bom:light-dark(#d9efe2,#1c4a34);--bomt:light-dark(#0f5030,#b5ecce);--med:light-dark(#fdeac2,#534117);--medt:light-dark(#6b4a00,#ffdf97);--ruim:light-dark(#fbdad1,#5a2618);--ruimt:light-dark(#8c2408,#ffc4b0);--d1:light-dark(#cfe5dc,#1d4a41);--d2:light-dark(#0d322d,#d9ebe6);--d3:#e0762f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:118px}

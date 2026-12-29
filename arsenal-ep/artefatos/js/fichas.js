@@ -371,7 +371,7 @@ S('LGPD na consultoria',{en:'data protection LGPD record of processing activitie
 S('Portfólio de casos',{en:'case study portfolio consulting template',ex:'padaria',f:[['Caso em uma página',[['Título com resultado','','Padaria corta 38% da perda de pão em 10 semanas'],['Situação','quem, onde, que problema, com número','Padaria de 20 pessoas perdia 11,2% da produção',2],['Tarefa','o que foi pedido a você','Reduzir a perda sem faltar pão às 17h'],['Método','o que foi feito e por quê','Folha de verificação, Pareto e novo horário de fornada',2],['Aprendizado','o que faria diferente','Ouvir a equipe da noite na primeira semana',2],['Autorização do cliente','sem ela, tire nome e detalhe','Uso anônimo autorizado por e-mail']]]],t:[{id:'r',n:'Resultado medido',c:['i|Indicador|x','u|Unidade|x','a|Antes|n','d|Depois|n','v|Variação|=d/a-1|%0','f|Como foi medido|x'],r:[['Perda de pão','% da produção',11.2,6.9,'Pesagem diária, 4 semanas antes e depois'],['Falta às 17h','dias por mês',7,2,'Anotação do caixa']]}],p:[['g|Ganho por mês|$|$0',3400],['c|Custo do projeto|$|$0',9000]],o:['r|Retorno do projeto (meses)|=c/g|1'],h:['Escreva logo que o projeto acaba.','Número antes e depois, com a forma de medir.','Diga o que não deu certo.','Peça autorização por escrito.'],nt:'Formato situação, tarefa, ação e resultado (STAR), com o aprendizado.',q:[2,3,3,1],rv:'O lembrete de autorização do cliente.'});
 })(globalThis.AR);
 
-// MVP simplificado e MVP completo: conteúdo das duas páginas e a ficha que gera o Excel de cada uma.
+// MVP simplificado e MVP estendido: conteúdo das duas páginas e a ficha que gera o Excel de cada uma.
 (G => {
 const EV = ['', 'Só a nossa opinião', 'Relato de clientes', 'Comportamento observado', 'Compromisso: sinal ou reserva', 'Compra ou uso repetido'];
 const DEC = [['Seguir', 'investir na próxima versão'], ['Ajustar', 'mudar um detalhe e testar de novo'], ['Mudar de rumo', 'pivotar: outro público, problema ou solução'], ['Parar', 'encerrar e guardar o que aprendeu']];
@@ -413,13 +413,13 @@ G.AR.S('MVP', { en: 'minimum viable product lean startup', ex: 'aluguel de ferra
  ['Teste', [['Quem participa e por quanto tempo', '', EX.publico], ['Que ação conta como sim', '', EX.acao]]],
  ['Decisão', [['O que você vai fazer', 'seguir, ajustar, mudar de rumo ou parar', EX.dec], ['Por quê', '', EX.pq, 2]]]], p, o, t: t(), h, nt, src, q: [2, 3, 3, 1], rv: 'O intervalo de Wilson e a regra de leitura.' });
 const ex = c => c[2][0] === '@' ? EX[c[2].slice(1)] : c[2];
-G.AR.S('MVP completo', { en: 'new product development', ex: 'aluguel de ferramentas', w: 'Plano do produto em 12 áreas, do problema à decisão.', fx: 3,
+G.AR.S('MVP estendido', { en: 'new product development', ex: 'aluguel de ferramentas', w: 'Plano do produto em 12 áreas, do problema à decisão.', fx: 3,
  f: AREAS.map((a, i) => [`${i + 1}. ${a.n}`, [...a.c.map(c => [c[0], c[1], ex(c)]), ...(a.t ? TIPOS.map(k => [`${k}: ${a.t[k][0].toLowerCase()}`, a.t[k][1], a.t[k][2]]) : []), ...(a.b === 'prova' ? [['Como você sabe disso', '', EX.prova]] : a.b === 'decisao' ? [['O que você vai fazer', 'seguir, ajustar, mudar de rumo ou parar', EX.dec], ['Por quê', '', EX.pq, 2]] : [])]]),
  p, o, t: t(), h: ['Comece pelas áreas que importam para você. Não precisa preencher tudo.', ...h], nt, src: [['Ries. A startup enxuta (2011)', ''], ...src, ['Ulrich, Eppinger e Yang. Product Design and Development (2020)', '']], q: [2, 3, 3, 1], rv: 'A divisão em 12 áreas e a regra de leitura.' });
 // Não é um dos 248 métodos: fica fora da contagem e do catálogo
-G.AR.ordem.pop(); G.AR.extras = ['mvp-completo'];
+G.AR.ordem.pop(); G.AR.extras = ['mvp-estendido'];
 // Estado da página para o formato da ficha
-G.ARMVP.ficha = (st, tudo) => { const e = G.AR.inicial(G.AR.specs[tudo ? 'mvp-completo' : 'mvp'], true), x = st.e, R = { 90: 'Normal', 95: 'Alto', 99: 'Muito alto' };
+G.ARMVP.ficha = (st, tudo) => { const e = G.AR.inicial(G.AR.specs[tudo ? 'mvp-estendido' : 'mvp'], true), x = st.e, R = { 90: 'Normal', 95: 'Alto', 99: 'Muito alto' };
  Object.assign(e.p, { v: x.v, a: x.a, m: x.meta, cf: R[x.conf], c: x.custo }); e.t.l = x.apr.map(l => ({ o: l[0] || null, s: l[1] || null }));
  const poe = (i, l) => l.forEach((v, j) => e.f[i + '.' + j] = v || '');
  if (!tudo) { poe(0, [x.quem, x.dor, x.hoje, x.prova]); poe(1, [x.hip, x.ver, x.fora]); poe(2, [x.publico, x.acao]); poe(3, [x.dec, x.pq]) }

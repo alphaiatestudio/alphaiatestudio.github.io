@@ -1,4 +1,4 @@
-// Páginas MVP simplificado (5 passos) e MVP completo (12 áreas). As duas leem e gravam os mesmos dados.
+// Páginas MVP simplificado (5 passos) e MVP estendido (12 áreas). As duas leem e gravam os mesmos dados.
 (G => {
 const A = G.AR, { EV, DEC, EX: EXEMPLO, VZ: VAZIO, AREAS, MODOS, TIPOS, chave } = G.ARMVP, P = '', CH = 'arsenal-mvp';
 const IC = {
@@ -111,13 +111,13 @@ const folha = () => {
  const dec = () => ln('Decisão', e.dec) + ln('Por quê', e.pq) + e.apr.filter(l => l[0] || l[1]).map(l => ln('Aprendizado: ' + (l[0] || '...'), l[1])).join('');
  const sec = tudo ? AREAS.map((a, i) => { const f = campos(i).map(c => ln(c[0], comum(c) ? e[comum(c)] : st.cad[chave(i, c)] || (st.inv[chave(i, c)] ? 'A investigar' : ''))).join(''), b = a.b === 'prova' ? ln('Como você sabe disso', e.prova) : a.b === 'regra' ? regra() : a.b === 'result' ? res() : a.b === 'decisao' ? dec() : ''; return [`${i + 1}. ${a.n}`, a.b === 'result' || a.b === 'decisao' ? b + f : f + b] })
   : [['1. Problema', ln('Quem tem o problema', e.quem) + ln('Qual é o problema', e.dor) + ln('Como resolve hoje', e.hoje) + ln('Como você sabe disso', e.prova)], ['2. Hipótese', ln('Hipótese mais arriscada', e.hip) + ln('Versão mínima', e.ver) + ln('O que fica de fora', e.fora)], ['3. Teste', ln('Quem participa e por quanto tempo', e.publico) + ln('Ação que conta como sim', e.acao) + regra()], ['4. Resultado', res()], ['5. Decisão', dec()]];
- $('#folha').innerHTML = `<div class="cabf"><div><h1>${tudo ? 'MVP completo' : 'MVP simplificado'}</h1><p>${st.ex ? 'Exemplo fictício: aluguel de ferramentas entre vizinhos.' : ''}${tudo ? ` Tipo de produto: ${st.tipo.toLowerCase()}.` : ''} Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p></div><img src="img/horizontal-grafite.svg" alt="Alphaiate Studio"></div>${sec.map(s => `<section><h2>${s[0]}</h2><dl>${s[1]}</dl></section>`).join('')}`;
+ $('#folha').innerHTML = `<div class="cabf"><div><h1>${tudo ? 'MVP estendido' : 'MVP simplificado'}</h1><p>${st.ex ? 'Exemplo fictício: aluguel de ferramentas entre vizinhos.' : ''}${tudo ? ` Tipo de produto: ${st.tipo.toLowerCase()}.` : ''} Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p></div><img src="img/horizontal-grafite.svg" alt="Alphaiate Studio"></div>${sec.map(s => `<section><h2>${s[0]}</h2><dl>${s[1]}</dl></section>`).join('')}`;
 };
 
 // O PDF sai da mesma folha da impressão, sem passar pela janela de imprimir
 const pdf = () => {
  folha(); const r = conta(st.e), tx = (s, q) => $(s, q).textContent;
- A.baixa((tudo ? 'mvp-completo' : 'mvp-simplificado') + (st.ex ? '-exemplo' : '') + '.pdf', A.pdf({ titulo: tx('h1', $('#folha')), sub: tx('.cabf p', $('#folha')).trim(), secoes: $$('#folha section').map(s => ({ t: tx('h2', s), linhas: [...$('dl', s).children].map(l => l.tagName === 'DIV' ? { r: tx('dt', l), v: tx('dd', l), vazio: !!$('.vz', l) } : { regua: { ...r.f, meta: st.e.meta, rot: { li: pc(r.f.li), ls: pc(r.f.ls), t: 'medido ' + pc(r.f.t), meta: st.e.meta != null ? 'meta ' + pc(st.e.meta) : '' } } }) })) }));
+ A.baixa((tudo ? 'mvp-estendido' : 'mvp-simplificado') + (st.ex ? '-exemplo' : '') + '.pdf', A.pdf({ titulo: tx('h1', $('#folha')), sub: tx('.cabf p', $('#folha')).trim(), secoes: $$('#folha section').map(s => ({ t: tx('h2', s), linhas: [...$('dl', s).children].map(l => l.tagName === 'DIV' ? { r: tx('dt', l), v: tx('dd', l), vazio: !!$('.vz', l) } : { regua: { ...r.f, meta: st.e.meta, rot: { li: pc(r.f.li), ls: pc(r.f.ls), t: 'medido ' + pc(r.f.t), meta: st.e.meta != null ? 'meta ' + pc(st.e.meta) : '' } } }) })) }));
  aviso('PDF salvo na pasta de downloads.');
 };
 
@@ -131,7 +131,7 @@ document.addEventListener('focusout', ev => { const q = ev.target; if (q.dataset
 document.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
  if (b.id === 'b-ex' || b.id === 'b-br') { const ex = b.id === 'b-ex'; if (!st.ex) volta = clone({ e: st.e, cad: st.cad, inv: st.inv }); st.e = clone(ex ? EXEMPLO : VAZIO); st.cad = ex ? clone(CADEX) : {}; st.inv = {}; st.ex = ex; monta(); salva(); if (volta && !$('#b-de')) { const u = document.createElement('button'); u.id = 'b-de'; u.textContent = 'Desfazer'; $('.acoes').append(u) } }
  if (b.id === 'b-de') { Object.assign(st, volta); st.ex = false; volta = null; b.remove(); monta(); salva() }
- if (d.a) { const id = tudo ? 'mvp-completo' : 'mvp', s = A.specs[id]; if (d.a === 'xls') A.baixa(id + (st.ex ? '-exemplo' : '') + '.xlsx', A.xlsx(s, G.ARMVP.ficha(st, tudo))); if (d.a === 'mod') A.baixa(id + '-modelo.xlsx', A.xlsx(s)); if (d.a === 'pdf') pdf() }
+ if (d.a) { const id = tudo ? 'mvp-estendido' : 'mvp', s = A.specs[id]; if (d.a === 'xls') A.baixa(id + (st.ex ? '-exemplo' : '') + '.xlsx', A.xlsx(s, G.ARMVP.ficha(st, tudo))); if (d.a === 'mod') A.baixa(id + '-modelo.xlsx', A.xlsx(s)); if (d.a === 'pdf') pdf() }
  if (b.id === 'trava') { st.e.fix = { meta: st.e.meta, conf: st.e.conf, d: new Date().toLocaleDateString('pt-BR') }; mexeu() }
  if (b.id === 'destrava') { st.e.meta = st.e.fix.meta; st.e.conf = st.e.fix.conf; $('#c-meta').value = mos('meta', '%'); $('#c-conf').value = st.e.conf; mexeu() }
  if (b.id === 'mais' || d.del != null) { if (d.del != null) { st.e.apr.splice(+d.del, 1); if (!st.e.apr.length) st.e.apr.push(['', '']) } else st.e.apr.push(['', '']); const y = scrollY; monta(); scrollTo({ top: y, behavior: 'instant' }); mexeu(); if (b.id === 'mais') $('#o' + (st.e.apr.length - 1)).focus() }
@@ -142,12 +142,12 @@ addEventListener('beforeprint', folha); addEventListener('scroll', marca, { pass
 let w = innerWidth; new ResizeObserver(() => { if (innerWidth !== w) { w = innerWidth; pinta() } }).observe(document.documentElement);
 };
 const topo = m => `<header class="topo"><div class="lar">${A.marca.topo}<div class="mig"><a href="index.html">Todos os artefatos</a><span>${E(m.tema)} / ${E(m.sub)}</span><span class="selo">${A.niveis[m.fx || 3][0]}</span></div>
-<h1>${tudo ? 'MVP completo' : 'MVP simplificado'}</h1><p>${tudo ? 'O plano do produto em 12 áreas, do problema à decisão. Preencha só o que já sabe.' : 'O menor teste que mostra se clientes reais querem a sua ideia, antes de gastar com o produto inteiro.'}</p>
-<nav class="vers" aria-label="Versões do MVP"><a href="mvp.html" ${tudo ? '' : 'aria-current="page"'}>Simplificado<small>5 passos</small></a><a href="mvp-completo.html" ${tudo ? 'aria-current="page"' : ''}>Completo<small>12 áreas</small></a></nav>
+<h1>${tudo ? 'MVP estendido' : 'MVP simplificado'}</h1><p>${tudo ? 'O plano do produto em 12 áreas, do problema à decisão. Preencha só o que já sabe.' : 'O menor teste que mostra se clientes reais querem a sua ideia, antes de gastar com o produto inteiro.'}</p>
+<nav class="vers" aria-label="Versões do MVP"><a href="mvp.html" ${tudo ? '' : 'aria-current="page"'}>Simplificado<small>5 passos</small></a><a href="mvp-estendido.html" ${tudo ? 'aria-current="page"' : ''}>Estendido<small>12 áreas</small></a></nav>
 <div class="acoes"><button id="b-ex">Ver exemplo</button><button id="b-br">Começar em branco</button><button class="pri" data-a="pdf">Baixar em PDF</button><button data-a="xls">Baixar em Excel</button><button data-a="mod">Modelo vazio em Excel</button></div><p class="ex" id="exl">Exemplo fictício: aluguel de ferramentas entre vizinhos. Troque os textos pelos seus.</p><p class="ex">O que você escreve fica só neste navegador e vale para as duas versões.</p></div></header>`;
 const pe = m => `<div class="pe"><div class="lar"><div><h3>Palavras novas</h3><p><b>MVP:</b> versão mínima de uma solução, feita para aprender.</p><p><b>Hipótese:</b> frase que o teste pode mostrar que é falsa.</p><p><b>Conversão:</b> de cada 100 que viram, quantas agiram.</p><p><b>Pivotar:</b> trocar o público, o problema ou a solução e testar de novo.</p></div><div><h3>Limites e cuidados</h3><p>A faixa vem do intervalo de Wilson. Ela mede só o acaso da amostra. Não corrige público errado, pergunta que induz a resposta nem amigos que clicaram por gentileza.</p><p>Confiança de 90% não é 90% de chance de a hipótese ser verdadeira.</p><p>Olhar o resultado todo dia e parar quando ele agrada aumenta o erro. Escolha antes quando o teste acaba.</p></div><div><h3>De onde vem</h3><ul><li>Ries. A startup enxuta (2011)</li><li>Bland e Osterwalder. Testing Business Ideas (2019)</li><li>Wilson. Probable inference, the law of succession, and statistical inference. JASA (1927)</li></ul></div></div><div class="lar" style="margin-top:22px">${A.marca.pe}</div></div>`;
-A.mvp = (raiz, completo) => {
- tudo = completo; const m = G.ARM.mvp; A.marca.fundo();
+A.mvp = (raiz, estendido) => {
+ tudo = estendido; const m = G.ARM.mvp; A.marca.fundo();
  // Quem já tinha preenchido a página MVP anterior não perde os dados
  try { const o = JSON.parse(localStorage.getItem('arsenal-art:mvp')); if (o?.p && !localStorage.getItem(CH)) { st.e = { ...clone(VAZIO), hip: o.f['0.0'] || '', ver: o.f['0.1'] || '', publico: o.f['0.2'] || '', v: o.p.v, a: o.p.a, meta: o.p.m, custo: o.p.c, apr: (o.t.l || []).map(l => [l.o || '', l.s || '']) }; st.cad = {}; st.ex = false; salva() } } catch (e) {}
  try { const s = JSON.parse(localStorage.getItem(CH)); if (s?.e) st = { ...st, ...s, e: { ...clone(VAZIO), ...s.e } } } catch (e) {}
