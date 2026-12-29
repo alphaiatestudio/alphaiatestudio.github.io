@@ -12,19 +12,31 @@ const lit = s => '(' + bytes(s).map(n => n === 40 || n === 41 || n === 92 ? '\\'
 const n2 = v => String(+v.toFixed(2));
 const quebra = (s, t, b, w) => String(s).split(/\r?\n/).flatMap(par => { const l = []; let at = ''; for (let p of par.split(/\s+/)) { while (largura(p, t, b) > w) { let k = p.length - 1; while (k > 1 && largura(p.slice(0, k), t, b) > w) k--; if (at) { l.push(at); at = '' } l.push(p.slice(0, k)); p = p.slice(k) } const x = at ? at + ' ' + p : p; if (largura(x, t, b) > w) { l.push(at); at = p } else at = x } l.push(at); return l });
 
+// Outras linhas: { des: { w, h, p } } desenho com as peças de A.svg; { tab: { c: [títulos], l: [[células]], w: [pesos] } }. doc.deitado vira a folha.
 // doc: { titulo, sub, secoes: [{ t, linhas: [{ r, v, vazio } | { regua: { li, ls, t, meta, rot } }] }] }
+const RGB = { ink: '10251f', soft: '4f665f', line: 'c3d2cd', bg: 'ffffff', panel: 'f3f7f5', d1: 'cfe5dc', d2: '0d322d', d3: 'e0762f', verde: '1d6f42', azul: '1f6592', bom: 'd9efe2', bomt: '0f5030', med: 'fdeac2', medt: '6b4a00', ruim: 'fbdad1', ruimt: '8c2408', azulf: 'dcebf5', hot: 'b8480f', w: 'ffffff' };
+const cor3 = c => { const h = RGB[c] || c; return [0, 2, 4].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ') };
+G.AR.larguraTx = largura; G.AR.quebraTx = quebra;
 G.AR.pdf = doc => {
- const W = 595.28, H = 841.89, M = 42, L = W - 2 * M, FIM = 60, fol = []; let o, y;
+ const W = doc.deitado ? 841.89 : 595.28, H = doc.deitado ? 595.28 : 841.89, M = 42, L = W - 2 * M, FIM = 60, fol = []; let o, y;
  const txt = (x, yy, s, t, b, cor = '.063 .145 .122') => o.push(`BT /F${b ? 2 : 1} ${t} Tf ${cor} rg ${n2(x)} ${n2(yy)} Td ${lit(s)} Tj ET`);
  const meio = (x, yy, s, t, b, cor) => { const w = largura(s, t, b); txt(Math.max(M, Math.min(W - M - w, x - w / 2)), yy, s, t, b, cor) };
  const nova = () => { const w = 354, h = w * LOGO.v[1] / LOGO.v[0]; o = [`q /G1 gs ${n2(w / LOGO.v[0])} 0 0 ${n2(-w / LOGO.v[0])} ${n2((W - w) / 2)} ${n2((H + h) / 2)} cm /LV Do Q`]; fol.push(o); y = H - 50 };
  const cabe = h => { if (y - h < FIM) nova() };
+ const desenha = (ps, x0, y0) => ps.forEach(q => { const X = v => n2(x0 + v), Y = v => n2(y0 - v), t = q[0];
+  if (t === 'r') { const [, x, yy, w, h, f, r = 0, st] = q, k = Math.min(r, w / 2, h / 2), c = k * .4477; if (w <= 0 || h <= 0) return; const a = `${X(x + k)} ${Y(yy)} m ${X(x + w - k)} ${Y(yy)} l ${X(x + w - c)} ${Y(yy)} ${X(x + w)} ${Y(yy + c)} ${X(x + w)} ${Y(yy + k)} c ${X(x + w)} ${Y(yy + h - k)} l ${X(x + w)} ${Y(yy + h - c)} ${X(x + w - c)} ${Y(yy + h)} ${X(x + w - k)} ${Y(yy + h)} c ${X(x + k)} ${Y(yy + h)} l ${X(x + c)} ${Y(yy + h)} ${X(x)} ${Y(yy + h - c)} ${X(x)} ${Y(yy + h - k)} c ${X(x)} ${Y(yy + k)} l ${X(x)} ${Y(yy + c)} ${X(x + c)} ${Y(yy)} ${X(x + k)} ${Y(yy)} c h`; o.push(`${f ? cor3(f) + ' rg' : ''} ${st ? cor3(st) + ' RG 1.2 w' : ''} ${a} ${f && st ? 'B' : f ? 'f' : 'S'}`) }
+  else if (t === 'l') o.push(`${cor3(q[5])} RG ${q[6] || 1} w ${q[7] ? '[4 3]' : '[]'} 0 d ${X(q[1])} ${Y(q[2])} m ${X(q[3])} ${Y(q[4])} l S [] 0 d`);
+  else if (t === 'b') { const m = (q[1] + q[3]) / 2; o.push(`${cor3(q[5])} RG ${q[6] || 2} w ${X(q[1])} ${Y(q[2])} m ${X(m)} ${Y(q[2])} ${X(m)} ${Y(q[4])} ${X(q[3])} ${Y(q[4])} c S`) }
+  else if (t === 'c') { const [, x, yy, r, f] = q; desenha([['r', x - r, yy - r, 2 * r, 2 * r, f, r, q[5]]], x0, y0) }
+  else if (t === 't') { const [, x, yy, tx, z = 10, b, an, c] = q, w = largura(tx, z, b); txt(x0 + x - (an === 'm' ? w / 2 : an === 'e' ? w : 0), y0 - yy, tx, z, b, cor3(c || 'ink')) } });
+ const tabela = ({ c, l, w }) => { const tw = w.reduce((a, b) => a + b, 0), lg = w.map(x => x / tw * L), lin = (cs, b, fundo) => { const f0 = fol.length; const q = cs.map((v, i) => quebra(v ?? '', 9, b, lg[i] - 8)), h = Math.max(...q.map(x => x.length)) * 11.5 + 7; cabe(h); if (!fundo && fol.length > f0) lin(c, 1, 'd2'); if (fundo) desenha([['r', 0, 0, L, h, fundo]], M, y + 9); let x = M; q.forEach((ls, i) => { ls.forEach((t, k) => txt(x + 4, y - 1.5 - k * 11.5, t, 9, b, fundo === 'd2' ? '1 1 1' : undefined)); x += lg[i] }); y -= h; desenha([['l', 0, 0, L, 0, 'line', .6]], M, y + 9) }; cabe(50); lin(c, 1, 'd2'); l.forEach(r => { const a = y; lin(r, 0); if (y > a) y = y }); y -= 10 };
  nova();
  { const k = 128 / LOGO.h[0]; o.push(`q ${n2(k)} 0 0 ${n2(-k)} ${n2(W - M - 128)} ${n2(H - 36)} cm /LH Do Q`) }
- y -= 8; txt(M, y, doc.titulo, 24, 1); y -= 18; for (const l of quebra(doc.sub, 10, 0, L)) { txt(M, y, l, 10, 0, '.31 .4 .37'); y -= 13 }
+ let zt = 24; while (zt > 14 && largura(doc.titulo, zt, 1) > L - 146) zt -= .5; y -= 8; txt(M, y, doc.titulo, zt, 1); y -= 18; for (const l of quebra(doc.sub, 10, 0, L)) { txt(M, y, l, 10, 0, '.31 .4 .37'); y -= 13 }
  for (const s of doc.secoes) {
-  const alt = s.linhas.map(l => l.regua ? 114 : 13 + quebra(l.v, 10.5, 0, L).length * 13.5 + 7);
-  cabe(34 + (alt[0] || 0)); y -= 22; txt(M, y, s.t, 14, 1); y -= 6; o.push(`.051 .196 .176 RG 1.2 w ${M} ${n2(y)} m ${n2(W - M)} ${n2(y)} l S`); y -= 16;
+  const alt = s.linhas.map(l => l.regua ? 114 : l.des ? l.des.h + 10 : l.tab ? 62 : l.curto ? 20 : 13 + (l.v ? quebra(l.v, 10.5, 0, L).length * 13.5 : 0) + 7), junto = i => (alt[i] || 0) + (!s.linhas[i]?.des && s.linhas[i + 1]?.des ? alt[i + 1] : 0);
+  if (s.nua) { y -= 4; for (const l of s.linhas) { cabe(l.des.h + 6); desenha(l.des.p, M, y + 8); y -= l.des.h + 6 } continue }
+  cabe(46 + junto(0)); y -= 22; txt(M, y, s.t, 14, 1); y -= 6; o.push(`.051 .196 .176 RG 1.2 w ${M} ${n2(y)} m ${n2(W - M)} ${n2(y)} l S`); y -= 16;
   s.linhas.forEach((l, i) => {
    if (l.regua) { cabe(114); const r = l.regua, w = 380, mx = Math.min(1, Math.max(r.ls, r.meta || 0) * 1.22) || .1, X = v => M + v / mx * w, b = y - 52, bar = (x0, x1, c) => o.push(`${c} RG 14 w 1 J ${n2(x0 + 7)} ${n2(b)} m ${n2(Math.max(x0 + 7.1, x1 - 7))} ${n2(b)} l S 0 J`);
     bar(M, M + w, '.81 .9 .863'); bar(X(r.li), X(r.ls), '.878 .463 .184');
@@ -33,7 +45,10 @@ G.AR.pdf = doc => {
     const w2 = largura(r.rot.t, 9, 1); if (r.meta != null && Math.abs(X(r.meta) - X(r.t)) < w2 / 2 + 4) txt(X(r.meta) + (r.t >= r.meta ? 6 : -6 - w2), b + 14, r.rot.t, 9, 1); else meio(X(r.t), b + 14, r.rot.t, 9, 1);
     if (X(r.ls) - X(r.li) < 60) meio((X(r.li) + X(r.ls)) / 2, b - 24, `de ${r.rot.li} a ${r.rot.ls}`, 9, 1); else { meio(X(r.li), b - 24, r.rot.li, 9, 1); meio(X(r.ls), b - 24, r.rot.ls, 9, 1) }
     txt(M, b - 38, 'Faixa laranja: onde a conversão real deve estar.', 9, 0, '.31 .4 .37'); y -= 114; return }
-   const v = quebra(l.v, 10.5, 0, L); cabe(Math.min(alt[i], 13 + 27)); for (const q of quebra(l.r, 10.5, 1, L)) { txt(M, y, q, 10.5, 1); y -= 13.5 }
+   if (l.des) { cabe(l.des.h + 10); desenha(l.des.p, M, y + 8); y -= l.des.h + 10; return }
+   if (l.tab) return tabela(l.tab);
+   if (l.curto) { cabe(20); txt(M, y, l.r + ':', 10.5, 1); txt(M + largura(l.r + ': ', 10.5, 1) + 2, y, l.v, 10.5, 0, l.vazio ? '.42 .47 .45' : undefined); y -= 18; return }
+   const v = l.v ? quebra(l.v, 10.5, 0, L) : []; cabe(s.linhas[i + 1]?.des ? junto(i) : Math.min(alt[i], 13 + 27)); for (const q of quebra(l.r, 10.5, 1, L)) { txt(M, y, q, 10.5, 1); y -= 13.5 }
    for (const q of v) { if (y < FIM) nova(); txt(M, y, q, 10.5, 0, l.vazio ? '.42 .47 .45' : undefined); y -= 13.5 } y -= 6 });
  }
  fol.forEach((f, i) => { o = f; const c = '.33 .33 .33', p = `${i + 1} de ${fol.length}`; txt(M, 32, '© 2026 Alphaiate Studio', 9, 0, c); meio(W / 2, 32, 'alphaiatestudio.github.io', 9, 0, c); txt(W - M - largura(p, 9, 0), 32, p, 9, 0, c) });
