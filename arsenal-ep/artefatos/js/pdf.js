@@ -36,7 +36,7 @@ G.AR.pdf = doc => {
  for (const s of doc.secoes) {
   const alt = s.linhas.map(l => l.regua ? 114 : l.des ? l.des.h + 10 : l.tab ? 62 : l.curto ? 20 : 13 + (l.v ? quebra(l.v, 10.5, 0, L).length * 13.5 : 0) + 7), junto = i => (alt[i] || 0) + (!s.linhas[i]?.des && s.linhas[i + 1]?.des ? alt[i + 1] : 0);
   if (s.nua) { y -= 4; for (const l of s.linhas) { cabe(l.des.h + 6); desenha(l.des.p, M, y + 8); y -= l.des.h + 6 } continue }
-  cabe(46 + junto(0)); y -= 22; txt(M, y, s.t, 14, 1); y -= 6; o.push(`.051 .196 .176 RG 1.2 w ${M} ${n2(y)} m ${n2(W - M)} ${n2(y)} l S`); y -= 16;
+  cabe(46 + (s.junta ? alt.reduce((a, b) => a + b, 0) + s.linhas.reduce((n, l) => n + (l.tab ? l.tab.l.length * 18 - 30 : 0), 0) : junto(0))); y -= 22; txt(M, y, s.t, 14, 1); y -= 6; o.push(`.051 .196 .176 RG 1.2 w ${M} ${n2(y)} m ${n2(W - M)} ${n2(y)} l S`); y -= 16;
   s.linhas.forEach((l, i) => {
    if (l.regua) { cabe(114); const r = l.regua, w = 380, mx = Math.min(1, Math.max(r.ls, r.meta || 0) * 1.22) || .1, X = v => M + v / mx * w, b = y - 52, bar = (x0, x1, c) => o.push(`${c} RG 14 w 1 J ${n2(x0 + 7)} ${n2(b)} m ${n2(Math.max(x0 + 7.1, x1 - 7))} ${n2(b)} l S 0 J`);
     bar(M, M + w, '.81 .9 .863'); bar(X(r.li), X(r.ls), '.878 .463 .184');
